@@ -75,12 +75,12 @@
   ],
   "dependencies": {
     "three": "0.185.1",
-    "wrangler": "4.129.1"
+    "wrangler": "4.173.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@runeditrun/rer": "0.2.258",
-    "vite": "8.2.2"
+    "vite": "8.4.3"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
