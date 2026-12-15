@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "project": "just-every/run-resist",
+  "compatibilityDate": "2026-09-01",
+  "d1": [
+    {
+      "binding": "DB"
+    }
+  ],
+  "originVar": "SITE_ORIGIN",
+  "publicOriginSetting": "PUBLIC_ORIGIN",
+  "vars": {
+    "SCOPE_MODE": "bindings",
+    "MAIL_PROVIDER": "none"
+  },
+  "secrets": [
+    {
+      "binding": "OWNER_EMAIL",
+      "environment": "OWNER_EMAIL"
+    },
+    {
+      "binding": "SESSION_SECRET",
+      "environment": "SESSION_SECRET"
+    },
+    {
+      "binding": "SETUP_TOKEN",
+      "environment": "SETUP_TOKEN"
+    },
+    {
+      "binding": "ACCOUNT_ID",
+      "environment": "ACCOUNT_ID",
+      "optional": true
+    },
+    {
+      "binding": "INVENTORY_TOKEN",
+      "environment": "INVENTORY_TOKEN",
+      "optional": true
+    },
+    {
+      "binding": "ANALYTICS_TOKEN",
+      "environment": "ANALYTICS_TOKEN",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS",
+      "environment": "OWNER_BINDINGS",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_COUNT",
+      "environment": "OWNER_BINDINGS_COUNT",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_0",
+      "environment": "OWNER_BINDINGS_0",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_1",
+      "environment": "OWNER_BINDINGS_1",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_2",
+      "environment": "OWNER_BINDINGS_2",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_3",
+      "environment": "OWNER_BINDINGS_3",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_4",
+      "environment": "OWNER_BINDINGS_4",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_5",
+      "environment": "OWNER_BINDINGS_5",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_6",
+      "environment": "OWNER_BINDINGS_6",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_7",
+      "environment": "OWNER_BINDINGS_7",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_8",
+      "environment": "OWNER_BINDINGS_8",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_9",
+      "environment": "OWNER_BINDINGS_9",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_10",
+      "environment": "OWNER_BINDINGS_10",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_11",
+      "environment": "OWNER_BINDINGS_11",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_12",
+      "environment": "OWNER_BINDINGS_12",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_13",
+      "environment": "OWNER_BINDINGS_13",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_14",
+      "environment": "OWNER_BINDINGS_14",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_15",
+      "environment": "OWNER_BINDINGS_15",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_16",
+      "environment": "OWNER_BINDINGS_16",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_17",
+      "environment": "OWNER_BINDINGS_17",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_18",
+      "environment": "OWNER_BINDINGS_18",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_19",
+      "environment": "OWNER_BINDINGS_19",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_20",
+      "environment": "OWNER_BINDINGS_20",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_21",
+      "environment": "OWNER_BINDINGS_21",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_22",
+      "environment": "OWNER_BINDINGS_22",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_23",
+      "environment": "OWNER_BINDINGS_23",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_24",
+      "environment": "OWNER_BINDINGS_24",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_25",
+      "environment": "OWNER_BINDINGS_25",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_26",
+      "environment": "OWNER_BINDINGS_26",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_27",
+      "environment": "OWNER_BINDINGS_27",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_28",
+      "environment": "OWNER_BINDINGS_28",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_29",
+      "environment": "OWNER_BINDINGS_29",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_30",
+      "environment": "OWNER_BINDINGS_30",
+      "optional": true
+    },
+    {
+      "binding": "OWNER_BINDINGS_31",
+      "environment": "OWNER_BINDINGS_31",
+      "optional": true
+    },
+    {
+      "binding": "RESIST_READERS",
+      "environment": "RESIST_READERS",
+      "optional": true
+    }
+  ],
+  "crons": [
+    "* * * * *"
+  ],
+  "compatibilityFlags": [
+    "global_fetch_strictly_public"
+  ]
+}

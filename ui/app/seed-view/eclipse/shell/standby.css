@@ -109,3 +109,11 @@
   .ecl-standby::before, .ecl-standby-art { display: none; }
   .ecl-standby-signin { border: 1px solid ButtonText; }
 }
+
+.ecl-setup { max-width: 49ch; margin-top: 15px; line-height: 1.6; color: var(--muted); }
+.ecl-setup summary {
+  width: fit-content; padding-block: 10px; cursor: pointer;
+  font-size: 14px; font-weight: 550; color: var(--blue);
+}
+.ecl-setup summary:hover { color: var(--ink); }
+.ecl-setup + .ecl-setup { margin-top: 0; }

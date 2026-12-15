@@ -11,7 +11,8 @@ export function frameIsValid(frame, source) {
 }
 
 export function readerPolling(source, {hosted = false,onFrame,onWaiting,onFailure,onEnd}) {
-  const delay = hosted ? 15_000 : interval;
+  const integrity = source === 'deployment-integrity';
+  const delay = integrity ? 60_000 : hosted ? 15_000 : interval;
   let timer, active, ended = false, requested = false, paused = false;
   function schedule(delay) {
     clearTimeout(timer);
@@ -37,7 +38,14 @@ export function readerPolling(source, {hosted = false,onFrame,onWaiting,onFailur
       if (!response.ok) throw new Error('Frame unavailable');
       const next = await response.json();
       if (ended || active.signal.aborted) return;
-      if (!frameIsValid(next,source)) throw new Error('Invalid frame');
+      // A new release may switch between deployment checks and traffic.
+      // Reopen the authenticated document for its current mode and settings.
+      if (hosted && (next?.source === 'deployment-integrity') !== integrity) {
+        dispose();
+        location.reload();
+        return;
+      }
+      if (!integrity && !frameIsValid(next,source)) throw new Error('Invalid frame');
       onFrame(next,requestStart);
     } catch {
       if (!ended && !active.signal.aborted) onFailure();

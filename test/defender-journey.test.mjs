@@ -10,7 +10,7 @@ import { issueManager, runManager } from '../seeds/cli/manager.mjs';
 import { readGrant } from '../seeds/cli/grant.mjs';
 
 const deps = createRequire(createRequire(import.meta.url).resolve('wrangler/package.json'));
-const { Miniflare, convertV4MiniflareOptions } = deps('miniflare');
+const { Log, LogLevel, Miniflare, convertV4MiniflareOptions } = deps('miniflare');
 const { build } = deps('esbuild');
 
 const scope = { accountId: 'a'.repeat(32), service: 'defender', adminHost: 'defender.fixture.workers.dev' };
@@ -90,6 +90,7 @@ test('an authenticated one-script manager sees its edge hold, while other scopes
   const admin = crypto.randomUUID();
   const issuer = crypto.randomUUID();
   const runtime = new Miniflare(convertV4MiniflareOptions({
+    log: new Log(LogLevel.ERROR),
     cf: { colo: 'BNE' },
     workers: [{
       name: scope.service,
@@ -127,16 +128,13 @@ test('an authenticated one-script manager sees its edge hold, while other scopes
   }));
   const originalFetch = globalThis.fetch;
   const originalLog = console.log;
-  const originalWarn = console.warn;
   t.after(async () => {
     globalThis.fetch = originalFetch;
     console.log = originalLog;
-    console.warn = originalWarn;
     try { await runtime.dispose(); } finally { await rm(root, { recursive: true, force: true }); }
   });
 
   globalThis.fetch = (input, init) => runtime.dispatchFetch(input, init);
-  console.warn = () => {};
   const manifest = {
     version: 1,
     ...scope,
@@ -178,10 +176,10 @@ test('an authenticated one-script manager sees its edge hold, while other scopes
   for (let count = 0; count < 7; count++) assert.equal(await hit(targets[0], '192.0.2.1'), 403);
   assert.equal(await hit(targets[0], '192.0.2.1'), 429);
 
-  const capture = async command => {
+  const capture = async (command, directory = reader) => {
     const lines = [];
     console.log = (...values) => lines.push(values.join(' '));
-    try { await runManager(command, { reader }); }
+    try { await runManager(command, { reader: directory }); }
     finally { console.log = originalLog; }
     return lines.map(line => JSON.parse(line));
   };
@@ -194,6 +192,8 @@ test('an authenticated one-script manager sees its edge hold, while other scopes
   assert.ok(page.events.every(event => Object.keys(event).every(key =>
     ['cursor', 'type', 'at', 'kind', 'source', 'receipt', 'origin', 'outcome'].includes(key))));
   assert.equal(await hit(targets[1], '198.51.100.3'), 403);
+  assert.equal((await (await api('/v1/status/orders', admin)).json()).active.length, 1);
+  assert.equal((await (await api('/v1/status/billing', admin)).json()).active.length, 0);
 
   const accountFeed = await api('/v1/alerts', admin);
   const rows = (await accountFeed.json()).events;
@@ -205,7 +205,7 @@ test('an authenticated one-script manager sees its edge hold, while other scopes
 
   const expiringReader = join(root, 'short-reader');
   await issueManager(policy, manifest, { script: 'orders', out: expiringReader, 'ttl-seconds': '1' }, { REPAIR_FEED_KEY: issuer });
-  await runManager('manager-status', { reader: expiringReader });
+  assert.equal((await capture('manager-status', expiringReader))[0].script, 'orders');
   await sleep(1050);
   await assert.rejects(runManager('manager-status', { reader: expiringReader }), /HTTP 401/);
 });

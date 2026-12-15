@@ -1,0 +1,584 @@
+{
+  "schema": 1,
+  "title": "Configure Resist",
+  "groups": [
+    {
+      "id": "collector",
+      "label": "Cloudflare readers for this installation"
+    },
+    {
+      "id": "scope",
+      "label": "Workers to monitor"
+    },
+    {
+      "id": "large-roster",
+      "label": "Split roster (over 4096 bytes only)"
+    }
+  ],
+  "fields": [
+    {
+      "name": "OWNER_EMAIL",
+      "label": "Native owner email",
+      "kind": "email",
+      "required": true,
+      "prefill": "account-email",
+      "runtimeEditable": false
+    },
+    {
+      "name": "SESSION_SECRET",
+      "label": "Session signing secret",
+      "kind": "secret",
+      "required": true,
+      "ownerVisible": false,
+      "generate": "hex"
+    },
+    {
+      "name": "SETUP_TOKEN",
+      "label": "One-time owner setup code",
+      "kind": "secret",
+      "required": true,
+      "ownerVisible": true,
+      "generate": "hex"
+    },
+    {
+      "name": "ACCOUNT_ID",
+      "label": "Cloudflare account ID",
+      "group": "collector",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the account whose Workers you are authorized to monitor."
+    },
+    {
+      "name": "INVENTORY_TOKEN",
+      "label": "Inventory read token",
+      "group": "collector",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the dedicated account reader for Worker metadata and its zones."
+    },
+    {
+      "name": "ANALYTICS_TOKEN",
+      "label": "Analytics read token",
+      "group": "collector",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the separate Account Analytics Read credential for the same account."
+    },
+    {
+      "name": "OWNER_BINDINGS",
+      "label": "Approved Worker roster (JSON)",
+      "group": "scope",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact reviewed account and pinned Worker targets. For more than 4096 UTF-8 bytes, use only the split roster fields."
+    },
+    {
+      "name": "RESIST_READERS",
+      "label": "Defender manager readers (optional JSON)",
+      "group": "scope",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Enter the private reader array for the selected Workers to show defender status and receipts. Leave empty for Cloudflare readings alone."
+    },
+    {
+      "name": "OWNER_BINDINGS_COUNT",
+      "label": "Number of roster parts",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Enter the count from the Resist roster splitter, then save each part in order. Leave the single roster field empty."
+    },
+    {
+      "name": "OWNER_BINDINGS_0",
+      "label": "Roster part 1",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_0 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_1",
+      "label": "Roster part 2",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_1 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_2",
+      "label": "Roster part 3",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_2 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_3",
+      "label": "Roster part 4",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_3 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_4",
+      "label": "Roster part 5",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_4 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_5",
+      "label": "Roster part 6",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_5 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_6",
+      "label": "Roster part 7",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_6 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_7",
+      "label": "Roster part 8",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_7 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_8",
+      "label": "Roster part 9",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_8 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_9",
+      "label": "Roster part 10",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_9 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_10",
+      "label": "Roster part 11",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_10 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_11",
+      "label": "Roster part 12",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_11 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_12",
+      "label": "Roster part 13",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_12 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_13",
+      "label": "Roster part 14",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_13 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_14",
+      "label": "Roster part 15",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_14 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_15",
+      "label": "Roster part 16",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_15 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_16",
+      "label": "Roster part 17",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_16 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_17",
+      "label": "Roster part 18",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_17 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_18",
+      "label": "Roster part 19",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_18 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_19",
+      "label": "Roster part 20",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_19 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_20",
+      "label": "Roster part 21",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_20 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_21",
+      "label": "Roster part 22",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_21 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_22",
+      "label": "Roster part 23",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_22 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_23",
+      "label": "Roster part 24",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_23 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_24",
+      "label": "Roster part 25",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_24 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_25",
+      "label": "Roster part 26",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_25 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_26",
+      "label": "Roster part 27",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_26 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_27",
+      "label": "Roster part 28",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_27 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_28",
+      "label": "Roster part 29",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_28 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_29",
+      "label": "Roster part 30",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_29 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_30",
+      "label": "Roster part 31",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_30 from the reviewed roster."
+    },
+    {
+      "name": "OWNER_BINDINGS_31",
+      "label": "Roster part 32",
+      "group": "large-roster",
+      "kind": "secret",
+      "input": "entered",
+      "ownerVisible": true,
+      "required": false,
+      "when": {
+        "field": "OWNER_EMAIL",
+        "nonEmpty": true
+      },
+      "help": "Use the exact UTF-8 chunk for OWNER_BINDINGS_31 from the reviewed roster."
+    }
+  ],
+  "steps": [
+    {
+      "type": "owner-claim",
+      "mode": "setup-token",
+      "emailField": "OWNER_EMAIL",
+      "tokenField": "SETUP_TOKEN"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ export async function prepareOwner(worker, origin, token, displayName = 'Preview
     throw new Error('The native local owner key was invalid.');
   }
   const signOut = await post('/auth/signout', {}, cookie);
-  if (signOut.status !== 303 || signOut.headers.get('location') !== '/signin') {
+  if (signOut.status !== 204 || !signOut.headers.get('set-cookie')?.includes('Max-Age=0')) {
     throw new Error('Could not close the local bootstrap session.');
   }
   return key;

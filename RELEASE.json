@@ -1,0 +1,18 @@
+{
+  "version": "0.4.0",
+  "previousVersion": null,
+  "rer": "0.2.258",
+  "publicReleaseNotes": "Open a private dashboard for your approved Cloudflare Workers. A managed Business compares deployments in its approved app roster against signed release receipts. The manager can read current per-app results of matched, changed, unavailable or unverified. Those checks cover release identity and require no account-wide readers. An account-owner grant separately supplies Cloudflare traffic readings. The scoped defender starts in observation mode. Customer traffic enforcement requires a separate approved grant and configuration.",
+  "migrations": [
+    "0000_eclipse.sql",
+    "0001_activate.sql",
+    "0002_activate.sql",
+    "0003_activate.sql",
+    "0004_activation_connection.sql",
+    "0005_business_policy.sql",
+    "0006_business_settings.sql",
+    "0007_business_people.sql",
+    "0008_business_retired.sql"
+  ],
+  "breaking": false
+}

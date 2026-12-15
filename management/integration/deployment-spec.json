@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "resources": [
+    {
+      "kind": "d1",
+      "binding": "DB"
+    }
+  ],
+  "migrations": [
+    {
+      "binding": "DB",
+      "name": "0000_eclipse.sql",
+      "sha256": "b7b12098de2457cc2eab731f22defe09e2263b15982e0c0dfeea5321d4abb4aa",
+      "sql": "-- Additive schema draft. Integrator assigns the next migration number; never\n-- replace an applied migration. All epoch timestamps are milliseconds.\nCREATE TABLE oa_operators (\n id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL,\n role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),\n status TEXT NOT NULL CHECK(status IN ('invited','active','inactive')),\n version INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, last_signin_at INTEGER\n);\nCREATE TABLE oa_bootstrap (singleton INTEGER PRIMARY KEY CHECK(singleton=1), claim_id TEXT NOT NULL UNIQUE, claimed_at INTEGER NOT NULL);\nCREATE TABLE oa_tokens (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,\n kind TEXT NOT NULL CHECK(kind IN ('magic','invite')),\n operator_id TEXT NOT NULL REFERENCES oa_operators(id), operator_version INTEGER NOT NULL,\n issuer_id TEXT REFERENCES oa_operators(id), issuer_version INTEGER,\n return_to TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,\n consumed_at INTEGER, revoked_at INTEGER,\n CHECK((kind='invite' AND issuer_id IS NOT NULL AND issuer_version IS NOT NULL)\n    OR (kind='magic' AND issuer_id IS NULL AND issuer_version IS NULL))\n);\nCREATE TABLE oa_sessions (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,\n operator_id TEXT NOT NULL REFERENCES oa_operators(id), operator_version INTEGER NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('native','review','oidc','password','dev')),\n source_token_id TEXT UNIQUE REFERENCES oa_tokens(id),\n created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER\n);\nCREATE INDEX oa_sessions_operator ON oa_sessions(operator_id);\n-- Admission history survives credential expiry, revocation and portability scrubbing.\n-- Existing stores apply schema/last-signin.sql after session rebuild migrations.\nCREATE TRIGGER oa_record_last_signin AFTER INSERT ON oa_sessions\n BEGIN UPDATE oa_operators SET last_signin_at=NEW.created_at\n WHERE id=NEW.operator_id AND (last_signin_at IS NULL OR last_signin_at<NEW.created_at); END;\nCREATE TABLE oa_external_identities (\n issuer TEXT NOT NULL, subject TEXT NOT NULL, operator_id TEXT NOT NULL REFERENCES oa_operators(id),\n PRIMARY KEY(issuer, subject)\n);\nCREATE TABLE oa_limits (key TEXT PRIMARY KEY, window INTEGER NOT NULL, count INTEGER NOT NULL);\nCREATE TRIGGER oa_preserve_last_owner_update BEFORE UPDATE OF status,role ON oa_operators\n WHEN OLD.role='owner' AND OLD.status='active' AND (NEW.role!='owner' OR NEW.status!='active')\n AND (SELECT COUNT(*) FROM oa_operators WHERE role='owner' AND status='active') <= 1\n BEGIN SELECT RAISE(ABORT, 'last_owner'); END;\nCREATE TRIGGER oa_preserve_last_owner_delete BEFORE DELETE ON oa_operators\n WHEN OLD.role='owner' AND OLD.status='active'\n AND (SELECT COUNT(*) FROM oa_operators WHERE role='owner' AND status='active') <= 1\n BEGIN SELECT RAISE(ABORT, 'last_owner'); END;\n-- A status/role change invalidates every preexisting session and link, including\n-- after a later reactivation. Keep this invariant for direct administrative SQL.\nCREATE TRIGGER oa_operator_version AFTER UPDATE OF status,role ON oa_operators\n WHEN OLD.status != NEW.status OR OLD.role != NEW.role\n BEGIN UPDATE oa_operators SET version=OLD.version+1 WHERE id=NEW.id; END;\n\n-- Fresh installs include local dev identity. Apply schema/dev-sessions.sql as a\n-- NEW numbered migration in existing stores; it is also safe after this file.\n-- A credential minted while signed in with a dev session is recorded here and,\n-- like the dev session itself, counts only behind the local key gate.\nCREATE TABLE IF NOT EXISTS oa_dev_credentials (\n credential TEXT NOT NULL, id TEXT NOT NULL, created_at INTEGER NOT NULL,\n PRIMARY KEY(credential, id)\n);\n\n-- Fresh installs include the additive invitation cancellation ledger.\n-- Apply as a NEW numbered migration after operator-auth.sql in existing stores.\n-- This durable record is admission state, not an expiring credential. Never prune it.\n-- Existing active/inactive operators retain their recorded status: no historical\n-- acceptance is inferred. Only a witnessed invited -> inactive transition records\n-- an unaccepted cancellation, including direct administrative SQL transitions.\nCREATE TABLE oa_invitation_cancellations (\n operator_id TEXT PRIMARY KEY REFERENCES oa_operators(id),\n operator_version INTEGER NOT NULL\n);\nCREATE TRIGGER oa_record_invitation_cancellation AFTER UPDATE OF status ON oa_operators\n WHEN OLD.status='invited' AND NEW.status='inactive'\n BEGIN INSERT INTO oa_invitation_cancellations(operator_id,operator_version)\n VALUES(NEW.id,OLD.version+1)\n ON CONFLICT(operator_id) DO UPDATE SET operator_version=excluded.operator_version; END;\nCREATE TRIGGER oa_reject_cancelled_invitation_reactivation BEFORE UPDATE OF status ON oa_operators\n WHEN NEW.status='active' AND EXISTS(SELECT 1 FROM oa_invitation_cancellations WHERE operator_id=OLD.id)\n BEGIN SELECT RAISE(ABORT, 'invitation_required'); END;\n\n-- Fresh installs include domain rules and step-up proofs. Apply\n-- schema/domain-rules-step-up.sql as a NEW numbered migration in existing\n-- stores; it is also safe after this file.\n-- A required sign-in provider for an email domain. Sign-ins for that domain by\n-- any other route are refused; app owners are exempt.\nCREATE TABLE IF NOT EXISTS oa_domain_rules (\n domain TEXT PRIMARY KEY, provider_id TEXT NOT NULL,\n created_by TEXT NOT NULL REFERENCES oa_operators(id), created_at INTEGER NOT NULL\n);\n-- A step-up proof: an app-local email link sent to the operator's own address,\n-- bound to the session that asked and completed only in that session. No\n-- foreign key names oa_sessions, which schema/dev-sessions.sql rebuilds.\nCREATE TABLE IF NOT EXISTS oa_step_up_challenges (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,\n session_id TEXT NOT NULL, operator_id TEXT NOT NULL REFERENCES oa_operators(id),\n operator_version INTEGER NOT NULL, action TEXT NOT NULL, return_to TEXT NOT NULL,\n created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER\n);\nCREATE INDEX IF NOT EXISTS oa_step_up_session ON oa_step_up_challenges(session_id);\n\n-- Additive provider controls. An absent setting means off, including upgrades.\nCREATE TABLE IF NOT EXISTS oa_auth_settings (\n singleton INTEGER PRIMARY KEY CHECK(singleton=1), idp_sign_in INTEGER NOT NULL CHECK(idp_sign_in IN (0,1)), generation INTEGER NOT NULL DEFAULT 0, first_setup INTEGER NOT NULL DEFAULT 0\n);\nCREATE TABLE IF NOT EXISTS oa_auth_audit (\n id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, action TEXT NOT NULL, value TEXT NOT NULL, created_at INTEGER NOT NULL\n);\nCREATE TABLE IF NOT EXISTS oa_provider_sessions (\n session_id TEXT PRIMARY KEY, issuer TEXT NOT NULL, subject TEXT NOT NULL, sid TEXT, generation INTEGER NOT NULL\n);\nCREATE INDEX IF NOT EXISTS oa_provider_session_identity ON oa_provider_sessions(issuer,subject,sid);\nCREATE TABLE IF NOT EXISTS oa_logout_events (\n issuer TEXT NOT NULL, jti TEXT NOT NULL, consumed_at INTEGER NOT NULL CHECK(consumed_at>=0), PRIMARY KEY(issuer,jti)\n);\n\nCREATE TRIGGER IF NOT EXISTS oa_first_setup_provider_setting AFTER INSERT ON oa_bootstrap BEGIN\n INSERT INTO oa_auth_settings(singleton,idp_sign_in,generation,first_setup) VALUES(1,0,0,1) ON CONFLICT DO NOTHING;\nEND;\n\nCREATE TABLE IF NOT EXISTS oa_credentials (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, operator_id TEXT NOT NULL REFERENCES oa_operators(id),\n operator_version INTEGER, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER\n);\n\n-- Session provenance for OIDC pins. Apply as a new migration on existing stores.\n-- External admission has no OIDC pin and does not require OIDC protocol tables.\nCREATE TABLE IF NOT EXISTS oa_provider_session_pins (\n session_id TEXT PRIMARY KEY, provider_id TEXT NOT NULL, issuer TEXT NOT NULL,\n client_id TEXT NOT NULL, linked_at INTEGER NOT NULL\n);\n\n-- Ephemeral app-local setup attempts are never exported. A native claim binds\n-- only attempts opened before that claim to its exact owner/session authority,\n-- in its own bootstrap transaction.\nCREATE TABLE IF NOT EXISTS oa_setup_links (\n interface TEXT PRIMARY KEY, attempt_id TEXT NOT NULL, expires_at INTEGER NOT NULL,\n owner_id TEXT, owner_version INTEGER, session_id TEXT,\n completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0,1))\n);\nCREATE TRIGGER IF NOT EXISTS oa_native_claim_closes_provider_setup AFTER INSERT ON oa_sessions\nWHEN NEW.kind='native' AND NOT EXISTS(SELECT 1 FROM oa_sessions WHERE operator_id=NEW.operator_id AND id!=NEW.id) AND EXISTS(SELECT 1 FROM oa_bootstrap WHERE claim_id=NEW.operator_id AND claimed_at=NEW.created_at)\nBEGIN\n UPDATE oa_auth_settings SET first_setup=0 WHERE singleton=1 AND NOT EXISTS(\n  SELECT 1 FROM oa_setup_links WHERE interface='oidc-provider@1' AND completed=0 AND owner_id IS NULL AND expires_at>NEW.created_at\n );\n UPDATE oa_setup_links SET owner_id=NEW.operator_id,owner_version=NEW.operator_version,session_id=NEW.id\n WHERE owner_id IS NULL AND completed=0 AND expires_at>NEW.created_at;\nEND;\n\n-- Apply as a NEW numbered migration. Authority and audit are durable, not sessions.\nCREATE TABLE IF NOT EXISTS oa_policy_approvals (\n id TEXT PRIMARY KEY, policy_id TEXT NOT NULL, version_hash TEXT NOT NULL,\n definition TEXT NOT NULL, actions TEXT NOT NULL,\n owner_id TEXT NOT NULL REFERENCES oa_operators(id), owner_version INTEGER NOT NULL,\n approved_at INTEGER NOT NULL, revoked_at INTEGER,\n session_kind TEXT NOT NULL, revoke_reason TEXT\n);\nCREATE UNIQUE INDEX IF NOT EXISTS oa_policy_live ON oa_policy_approvals(policy_id) WHERE revoked_at IS NULL;\nCREATE TABLE IF NOT EXISTS oa_policy_runs (\n id TEXT PRIMARY KEY, policy_id TEXT NOT NULL, version_hash TEXT,\n approval_id TEXT REFERENCES oa_policy_approvals(id), approved_by TEXT,\n started_at INTEGER NOT NULL, finished_at INTEGER,\n status TEXT NOT NULL CHECK(status IN ('running','completed','refused','failed')), error TEXT,\n admitted INTEGER NOT NULL DEFAULT 0, repeats INTEGER NOT NULL DEFAULT 1, last_seen_at INTEGER\n);\nCREATE INDEX IF NOT EXISTS oa_policy_runs_time ON oa_policy_runs(started_at DESC);\nCREATE INDEX IF NOT EXISTS oa_policy_action_run ON oa_auth_audit(CASE WHEN json_valid(value) THEN json_extract(value,'$.runId') END,action);\n\n-- One-time owner sign-in links minted by `rer signin` with the deployment's own\n-- Cloudflare credentials, written straight into this table through the D1 API.\n-- Apply as a NEW numbered migration under the seed's next unused number; never\n-- rewrite an applied migration. Additive only. token_hash is the SHA-256 of the\n-- link token (owner-signin-grant.mjs); the token itself is never stored.\nCREATE TABLE IF NOT EXISTS oa_owner_signins (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,\n operator_id TEXT NOT NULL REFERENCES oa_operators(id), operator_version INTEGER NOT NULL,\n created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER\n);\n\nCREATE TABLE IF NOT EXISTS eclipse_collector_release (\n  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),\n  operation TEXT NOT NULL,\n  revision TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS eclipse_collector (\n  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),\n  authority TEXT NOT NULL,\n  operation TEXT NOT NULL,\n  revision TEXT NOT NULL,\n  tick INTEGER NOT NULL,\n  ticket TEXT NOT NULL,\n  history_key TEXT,\n  frame_key TEXT,\n  inventory_at INTEGER,\n  checked_at INTEGER,\n  ready INTEGER NOT NULL DEFAULT 0\n);\n\nCREATE TABLE IF NOT EXISTS eclipse_collector_parts (\n  document TEXT NOT NULL,\n  part INTEGER NOT NULL,\n  body TEXT NOT NULL,\n  PRIMARY KEY (document, part)\n) WITHOUT ROWID;\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0001_activate.sql",
+      "sha256": "57b3771051ecdfe597dce9d97b1d478ffd38bbb51804cf625d628e1e8b4cbcb6",
+      "sql": "-- Eclipse release adapter SHA-256 9ea1266a1360b1ae74ae76e61102530d109b757aabc806fc2128d58f17fc48d2\nINSERT INTO eclipse_collector_release(singleton,operation,revision) VALUES (1,'e6731cd1-9c88-4392-9e7e-385b7a652665','2ce5bb5bd0ce8f7dd240fe33c45366240003949abf3fe3b430459873fe7179e8');\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0002_activate.sql",
+      "sha256": "242e916fe6ee8ccbd7721637785df49042b81eb1e508403b5b5587f9d6c4c091",
+      "sql": "-- Eclipse release adapter SHA-256 0581b1b255269f32e052f8e4634f824f01d1faaf0a3a6aeebcea03e576bfa761\nINSERT OR REPLACE INTO eclipse_collector_release(singleton,operation,revision) VALUES (1,CASE WHEN EXISTS (\n  SELECT 1 FROM eclipse_collector_release\n  WHERE singleton=1 AND operation='e6731cd1-9c88-4392-9e7e-385b7a652665' AND revision='2ce5bb5bd0ce8f7dd240fe33c45366240003949abf3fe3b430459873fe7179e8'\n) THEN '125d804e-5283-46f9-9377-178ad8cc943e' END,'61edfee55f36c9c01d8cd8766f4d1385da4ef2469e9d706cf842b311377124b9');\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0003_activate.sql",
+      "sha256": "4990d5cd9d0eda2b067ee14e54d8f9261019cf647243a4a4485451e1745500a1",
+      "sql": "-- Eclipse release adapter SHA-256 9aeb73c3d0a592b24b60d4367915c8099f4603d1196fa3ae17c6f324082c95f3\nINSERT OR REPLACE INTO eclipse_collector_release(singleton,operation,revision) VALUES (1,CASE WHEN EXISTS (\n  SELECT 1 FROM eclipse_collector_release\n  WHERE singleton=1 AND operation='125d804e-5283-46f9-9377-178ad8cc943e' AND revision='61edfee55f36c9c01d8cd8766f4d1385da4ef2469e9d706cf842b311377124b9'\n) THEN '0be8023a-0f53-4f97-9128-8e1eee741b15' END,'bd48f10cda709152a218ba88aaa72e6ed1fc6c477d15608d5d317c3deb339ffd');\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0004_activation_connection.sql",
+      "sha256": "4fbd9b8ef8591201d2e2e6a2a67a13278fc2384f00de0ce36be7029d8ac130f9",
+      "sql": "-- A standard owner deployment can connect or retire its per-installation\n-- readers without rewriting its release. The encrypted connection's authority\n-- fences collectors already in flight when the owner changes those readers.\nCREATE TABLE IF NOT EXISTS resist_activation (\n  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),\n  connection TEXT NOT NULL CHECK (json_valid(connection))\n);\n\nCREATE TRIGGER resist_activation_insert_fence\nBEFORE INSERT ON eclipse_collector\nWHEN EXISTS (\n  SELECT 1 FROM resist_activation\n  WHERE singleton = 1 AND json_extract(connection, '$.authority') IS NOT NEW.authority\n)\nBEGIN\n  SELECT RAISE(ABORT, 'collector authority changed');\nEND;\n\nCREATE TRIGGER resist_activation_update_fence\nBEFORE UPDATE ON eclipse_collector\nWHEN EXISTS (\n  SELECT 1 FROM resist_activation\n  WHERE singleton = 1 AND json_extract(connection, '$.authority') IS NOT NEW.authority\n)\nBEGIN\n  SELECT RAISE(ABORT, 'collector authority changed');\nEND;\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0005_business_policy.sql",
+      "sha256": "8e70d61fc5b3d396d57976bed0bc3cedc4cd15d1e7b2c0d41874c1deb574fb55",
+      "sql": "-- Run Edit Run Base agent-door policy adoption tables.\n-- Resist receives signed policy without exposing any agent tool operations.\nCREATE TABLE IF NOT EXISTS agent_door_state (\n  id INTEGER PRIMARY KEY CHECK(id=1), envelope TEXT, local_document TEXT,\n  local_revision INTEGER NOT NULL DEFAULT 0, local_paused INTEGER NOT NULL DEFAULT 0,\n  decision_lock TEXT, decision_until INTEGER\n);\nCREATE TABLE IF NOT EXISTS agent_door_approvals (\n  id TEXT PRIMARY KEY, state TEXT NOT NULL, saved TEXT NOT NULL, approvals TEXT NOT NULL DEFAULT '[]',\n  result TEXT, version INTEGER NOT NULL DEFAULT 0\n);\nCREATE TABLE IF NOT EXISTS agent_door_retired_refs (digest TEXT PRIMARY KEY, marker TEXT NOT NULL);\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0006_business_settings.sql",
+      "sha256": "a16f736a781aa3fe02a2e090c993f8c360c904f9fb6d86126acdab6e1f24e773",
+      "sql": "CREATE TABLE bs_settings (\n  singleton INTEGER PRIMARY KEY CHECK(singleton=1),\n  rev INTEGER NOT NULL DEFAULT 0,\n  document TEXT,\n  applied_at TEXT,\n  stopped INTEGER NOT NULL DEFAULT 0 CHECK(stopped IN(0,1)),\n  token TEXT NOT NULL DEFAULT ''\n);\nCREATE TABLE bs_overrides (\n  field TEXT PRIMARY KEY CHECK(field IN('display_name','owner_name','brand_color','logo','timezone')),\n  value TEXT NOT NULL,\n  actor TEXT NOT NULL,\n  changed_at TEXT NOT NULL\n);\nCREATE TABLE bs_logo (\n  singleton INTEGER PRIMARY KEY CHECK(singleton=1),\n  sha256 TEXT NOT NULL,\n  type TEXT NOT NULL,\n  bytes BLOB NOT NULL\n);\nCREATE TABLE bs_team (\n  email TEXT PRIMARY KEY,\n  operator_id TEXT,\n  invite INTEGER NOT NULL,\n  state TEXT NOT NULL CHECK(state IN('invited','active','inactive','conflict'))\n);\nCREATE TABLE bs_audit (\n  id INTEGER PRIMARY KEY,\n  actor TEXT NOT NULL,\n  action TEXT NOT NULL,\n  field TEXT,\n  changed_at TEXT NOT NULL\n);\n-- An INSERT of NULL fails the transaction if a concurrent write invalidated its fence.\nCREATE TABLE bs_assert (value INTEGER NOT NULL);\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0007_business_people.sql",
+      "sha256": "51aa39622d866b987d71b6e37c9a8300e7f24c54a55611edaab669ed051b01cd",
+      "sql": "ALTER TABLE bs_settings ADD COLUMN owner_id TEXT CHECK(owner_id IS NULL OR owner_id <> '');\nALTER TABLE bs_team ADD COLUMN business_id TEXT CHECK(business_id IS NULL OR business_id <> '');\nALTER TABLE bs_team ADD COLUMN business_role TEXT CHECK(business_role IS NULL OR business_role IN('admin','member'));\nCREATE UNIQUE INDEX bs_team_business_id ON bs_team(business_id) WHERE business_id IS NOT NULL;\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0008_business_retired.sql",
+      "sha256": "1bfc79bfe6432e03a4eba9843ab10fae6a501e7ac5b9fd98caf42054c9f36c0c",
+      "sql": "-- Value-free tombstones of people erased from the installation: domain-separated SHA-256 digests of the roster\n-- address and the Business member id, with the invite number they had. Never a name, address or id.\nCREATE TABLE bs_retired (\n  digest TEXT PRIMARY KEY,\n  invite INTEGER NOT NULL CHECK(invite >= 0),\n  erasure_id TEXT NOT NULL\n);\n"
+    }
+  ],
+  "compatibilityDate": "2026-09-01",
+  "compatibilityFlags": [
+    "global_fetch_strictly_public"
+  ],
+  "durableObjects": [],
+  "durableObjectMigrations": [],
+  "publicVariables": {},
+  "secretNames": [
+    "SESSION_SECRET",
+    "SETUP_TOKEN"
+  ],
+  "optionalSecretNames": [
+    "ACCOUNT_ID",
+    "INVENTORY_TOKEN",
+    "ANALYTICS_TOKEN",
+    "OWNER_BINDINGS",
+    "OWNER_BINDINGS_COUNT",
+    "OWNER_BINDINGS_0",
+    "OWNER_BINDINGS_1",
+    "OWNER_BINDINGS_2",
+    "OWNER_BINDINGS_3",
+    "OWNER_BINDINGS_4",
+    "OWNER_BINDINGS_5",
+    "OWNER_BINDINGS_6",
+    "OWNER_BINDINGS_7",
+    "OWNER_BINDINGS_8",
+    "OWNER_BINDINGS_9",
+    "OWNER_BINDINGS_10",
+    "OWNER_BINDINGS_11",
+    "OWNER_BINDINGS_12",
+    "OWNER_BINDINGS_13",
+    "OWNER_BINDINGS_14",
+    "OWNER_BINDINGS_15",
+    "OWNER_BINDINGS_16",
+    "OWNER_BINDINGS_17",
+    "OWNER_BINDINGS_18",
+    "OWNER_BINDINGS_19",
+    "OWNER_BINDINGS_20",
+    "OWNER_BINDINGS_21",
+    "OWNER_BINDINGS_22",
+    "OWNER_BINDINGS_23",
+    "OWNER_BINDINGS_24",
+    "OWNER_BINDINGS_25",
+    "OWNER_BINDINGS_26",
+    "OWNER_BINDINGS_27",
+    "OWNER_BINDINGS_28",
+    "OWNER_BINDINGS_29",
+    "OWNER_BINDINGS_30",
+    "OWNER_BINDINGS_31",
+    "RESIST_READERS"
+  ],
+  "schedules": [
+    "* * * * *"
+  ],
+  "queueConsumers": [],
+  "healthPath": "/startup",
+  "recovery": "Use a forward release fence for retained code and retain the reviewed migration history. Verify the native owner and a fresh collector reading after publication.",
+  "providerEffects": [
+    "cloudflare-inventory",
+    "cloudflare-analytics",
+    "resist-manager-read"
+  ],
+  "surfaces": {
+    "app": {
+      "path": "/",
+      "originVariable": "SITE_ORIGIN",
+      "signIn": {
+        "path": "/signin",
+        "loginHint": false,
+        "ownerSignIn": "/auth/owner-signin"
+      },
+      "readiness": [
+        {
+          "path": "/",
+          "statuses": [
+            303
+          ]
+        },
+        {
+          "path": "/signin",
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "path": "/frame",
+          "statuses": [
+            401
+          ]
+        }
+      ]
+    }
+  },
+  "initialSetup": {
+    "path": "/auth/setup-status",
+    "pendingStatus": 409,
+    "completeStatus": 200
+  }
+}

@@ -7,7 +7,7 @@ import {measureAge,scopeLabel,windowLabel,windowStamp} from './measure.mjs';
 const titles = {defence:'Defence',seeds:'Seeds',activity:'Activity',usage:'Usage'};
 export const routeTitle = {activity:'Activity ledger',seeds:'Worker directory',usage:'Usage & cost'};
 
-export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analytics}) {
+export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analytics,businessName}) {
   const brand = Object.assign(el('a','ecl-brand',el('span','ecl-brand-mark',icon('aperture')),'Resist'),{href:'#defence'});
   const links = routes.map(route => Object.assign(el('a','',titles[route]),{href:'#'+route}));
   const nav = el('nav','ecl-nav primary-nav',links);
@@ -28,7 +28,7 @@ export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analyti
   const feedLine = el('span','ecl-feed-line',dot,source,label);
   feedLine.setAttribute('role','status');
   const status = el('span','ecl-badge',mode,defender?.trigger,feedLine);
-  const account = hosted ? accountMenu() : null;
+  const account = hosted ? accountMenu(businessName) : null;
   const state = el('div','ecl-connection',status,account);
   const sessionList = el('div','session-menu');
   const sources = el('details','ecl-sources session-picker',
@@ -64,7 +64,10 @@ export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analyti
     status(feed,checkedAt,ended) {
       if (account) {
         account.hidden = ended;
-        if (ended) account.open = false;
+        if (ended) {
+          account.open = false;
+          account.querySelector('.ecl-account-business')?.remove();
+        }
       }
       if (label.textContent !== feed.label) {
         dot.dataset.tone = feed.tone;
@@ -73,6 +76,12 @@ export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analyti
       source.hidden = ended;
       mode.hidden = ended || Boolean(defender && !defender.trigger.hidden);
       status.title = Number.isFinite(checkedAt) ? 'Feed checked ' + stamp(checkedAt) : feed.label;
+    },
+    integrity(feed,ended) {
+      skip.hidden = navigation.hidden = sources.hidden = true;
+      mode.textContent = 'Deployments';
+      this.status(feed,null,ended);
+      source.hidden = true;
     },
     update(estate,frame,route,locked) {
       const reading = readerEvidence(frame,frame.historyAt);
@@ -111,12 +120,12 @@ export function consoleHeader(routes,{onSeed,onRecording,onHosted,hosted,analyti
   };
 }
 
-function accountMenu() {
+function accountMenu(businessName) {
   const ownerKey = Object.assign(el('a','ecl-account-action','Owner key'),{href:'/auth/owner-key'});
   const submit = Object.assign(el('button','ecl-account-action','Sign out'),{type:'submit',name:'signout',value:'1'});
   const signout = Object.assign(el('form','',submit),{method:'post',action:'/auth/signout'});
   return el('details','ecl-account session-picker',el('summary','session-summary','Account'),
-    el('div','session-menu',ownerKey,signout));
+    el('div','session-menu',businessName ? el('strong','ecl-account-business',businessName) : null,ownerKey,signout));
 }
 
 export function eclipseMast() {

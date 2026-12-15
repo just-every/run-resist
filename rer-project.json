@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "projectId": "just-every/run-resist",
+  "name": "Resist",
+  "sourceRepository": "https://github.com/just-every/run-resist",
+  "license": "MIT",
+  "deployment": {
+    "target": "cloudflare-workers",
+    "artifactFile": "rer-worker-artifact.json"
+  },
+  "operations": {
+    "setup": "corepack enable pnpm && npm ci && pnpm exec playwright install --with-deps chromium",
+    "build": "npm run build",
+    "verify": "pnpm exec rer check --profile first-party && npm run verify",
+    "artifact": "npm run delivery:artifact",
+    "recovery": "Use a forward release fence for retained code and retain the reviewed migration history. Verify the native owner and a fresh collector reading after publication."
+  },
+  "setup": {
+    "path": "rer-setup.json",
+    "sha256": "3463e183b7b6de8cba5bdef66c0bfcefb43cc9a05ca549f6fe8161b17b6ef909"
+  }
+}

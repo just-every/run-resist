@@ -4,6 +4,7 @@ import { securityHeaders } from '@rer/operator-auth/http.mjs';
 import { signInPage } from './auth/signin-page.mjs';
 import { OWNER_SIGNIN_PATH } from '@rer/operator-auth/owner-signin-grant.mjs';
 import { OWNER_KEY_PATH, OWNER_KEY_SIGNIN_PATH } from '@rer/operator-auth/owner-key.mjs';
+import { deploymentIdentity } from './deployment.mjs';
 import { exactOrigin, localSite } from './origin.mjs';
 
 const bootstrap = '/auth/bootstrap';
@@ -47,12 +48,15 @@ export async function authenticate(request, env) {
     if (!authRoute && !['/', '/app', '/frame', '/signin'].includes(path)) return refusal(request, 404, 'not_found');
     if (!authRoute && !read.has(request.method)) return refusal(request, 405, 'method_not_allowed');
 
-    // The durable claim closes this route even while deployment is removing
-    // the temporary binding. Base repeats the first-claim guard in its batch.
+    // Base validates the exact retained token and fences the owner write. A
+    // standard deploy can recover its 409 acknowledgement until it retires
+    // that token, even if a previous invocation committed the claim first.
     let setup;
     if (path === bootstrap) {
       const claim = await env.DB.prepare('SELECT claim_id FROM oa_bootstrap WHERE singleton=1').first();
-      if (claim || !env.SETUP_TOKEN) return refusal(request, 404, 'not_found');
+      if (!env.SETUP_TOKEN || (claim && (request.method !== 'POST' || !deploymentIdentity(env)))) {
+        return refusal(request, 404, 'not_found');
+      }
       setup = env.SETUP_TOKEN;
     }
     const auth = createOperatorAuth({
@@ -71,10 +75,14 @@ export async function authenticate(request, env) {
       }
       const response = await createAuthHandler(auth)(request);
       const cookie = response.headers.get('set-cookie');
-      if (cookie && [204, 303].includes(response.status)) return redirect(path === signout ? '/signin' : '/', cookie);
+      if (cookie && [204, 303].includes(response.status)) {
+        const contentType = request.headers.get('content-type')?.split(';')[0];
+        if (path === signout && contentType === 'application/json') return response;
+        return redirect(path === signout ? '/signin' : '/', cookie);
+      }
       return response;
     }
-    if (path === '/signin') return await signInPage(request.method);
+    if (path === '/signin') return await signInPage(request.method, local);
     const denied = await requireOwner(request, env, auth, path);
     if (denied) return denied;
     // Base's owner key pages return to /app after enrollment.

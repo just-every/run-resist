@@ -1,0 +1,43 @@
+name: Verify
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resist-verify-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+      PLAYWRIGHT_SKIP_BROWSER_GC: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+      - name: Install the pinned package manager
+        run: npm install --global pnpm@10.12.4
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check the first-party command contract
+        run: pnpm exec rer check --profile first-party
+      - name: Install Chromium and its Linux dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Verify Resist
+        run: pnpm exec rer verify --no-queue

@@ -7,6 +7,8 @@ import {collectDefender, publicFrame, readerScope} from './collector/defender.mj
 import {readCurrentScope, temporaryFailure} from './collector/inventory.mjs';
 import {changeRoster, claim, closeRoster, history, publish, status, storedFrame} from './collector/store.mjs';
 import {ownedWindow} from './collector/window.mjs';
+import {managedRuntime} from '../managed/scope.mjs';
+import {collectIntegrity, readIntegrity} from './collector/integrity.mjs';
 
 function hostedFrame(input, mode) {
   const frame = project(input);
@@ -16,6 +18,7 @@ function hostedFrame(input, mode) {
 }
 
 export async function collect(env, fetcher = fetch) {
+  if (env[managedRuntime]) return collectIntegrity(env,fetcher);
   const db = env.DB;
   const release = releaseIdentity(env);
   if (!release) return;
@@ -84,6 +87,7 @@ export async function collect(env, fetcher = fetch) {
 }
 
 export async function latest(env) {
+  if (env[managedRuntime]) return readIntegrity(env);
   const release = releaseIdentity(env);
   if (!release) return null;
   const reading = await storedFrame(env.DB, await authorityKey(env), release, Date.now() - inventoryLease);
@@ -99,6 +103,7 @@ export async function latest(env) {
 }
 
 export async function health(env) {
+  if (env[managedRuntime]) return {ready:false, checkedAt:null};
   const release = releaseIdentity(env);
   if (!release) return {ready:false, checkedAt:null};
   return status(env.DB, await authorityKey(env), release, inventoryLease);

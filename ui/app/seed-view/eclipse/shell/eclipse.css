@@ -89,6 +89,7 @@
 }
 .ecl-account .session-summary {min-height:36px;font-size:11px;color:var(--ink)}
 .ecl-account .session-menu {width:135px;padding:5px;top:100%}
+.ecl-account-business {display:block;padding:6px;font-size:11px;overflow-wrap:anywhere;white-space:normal}
 .ecl-account-action {
   display:flex;width:100%;min-height:36px;align-items:center;padding:0 8px;
   font-size:12px;color:var(--ink);text-decoration:none;border-radius:4px;

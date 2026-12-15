@@ -1,17 +1,17 @@
 # Install the scoped Resist defender for Cloudflare Workers
 
-Open the [Resist dashboard](site/deploy/README.md) to see Cloudflare country and Worker readings in a private browser. A dedicated Worker and D1 database serve a [paired Run Edit Run Business](skills/resist-seeds/business-site.md) or an independent account operator. Cloudflare collects readings on schedule while the browser is closed.
+In the standard Run Edit Run Business path, the current Business grant wraps `rer deploy` to provision and pair the private Resist dashboard and D1. The managed status command links signed app-release receipts to that same dashboard and checks the complete approved roster. It reports release identity, not Cloudflare analytics, request enforcement or Tail coverage, and it does not put provider credentials in the Business Worker. This guide covers optional direct account-owner grants: an independently hosted Cloudflare analytics dashboard in [site installation](site/deploy/README.md), and the separate scoped defender below. A second custom dashboard is not required for managed Business app-status checks.
 
 Install a separate seed defender in the Cloudflare account that hosts your apps when you need Resist protection. It watches enrolled Workers, keeps a private incident history, and can intervene on a verified request path. It runs on Cloudflare while your computer and build agents are offline. You can operate it yourself or assign it to the agent managing your business.
 
-The dashboard and defender are independent services. The dashboard reads scheduled Cloudflare aggregates into its own D1 database; it does not sit in the request path or enforce policy. The defender requires its own grant, release, source wiring and verification. [Choose a launch model and verify a fresh or existing installation](../docs/ONBOARDING.md). If you use Run Edit Run, the [standalone operations guide](../OPERATIONS.md) gives the `rer` commands for the separately scoped dashboard (`--site`) and defender (`--manifest`).
+The dashboard is a private read surface; it does not sit in the request path or enforce policy. The defender requires its own grant, release, source wiring and verification. [Choose a launch model and verify a fresh or existing installation](../docs/ONBOARDING.md). If you use Run Edit Run, the [operations guide](../OPERATIONS.md) describes the standard managed Business path and the separate direct account-owner paths.
 
 ## Try it on your account
 
-Use Node 22.13 or newer, npm 10 or newer and a Linux or macOS operator environment. Start in the unpacked standalone release. If you use the Run Edit Run CLI, `rer install` runs the locked install. The package's root `OPERATIONS.md` covers the `rer` commands for the hosted Resist dashboard and the defender. Independent installation uses Cloudflare credentials and Resist's native owner sign-in.
+Use the edition's pinned Node.js 22.20.0 and pnpm 10.12.4 on Linux or macOS. From the checkout, install with `pnpm install --frozen-lockfile`. For the standard Business-hosted dashboard and managed app status, use the grant-scoped workflow in the root [operations guide](../OPERATIONS.md). The commands below are for direct account-owner grants; independent dashboard installation uses that account's credentials and Resist's native owner sign-in.
 
 ```sh
-npm ci
+pnpm run resist-seeds --help
 node seeds/bin.mjs --help
 umask 077
 state=$(mktemp -d "$HOME/resist.XXXXXXXX")

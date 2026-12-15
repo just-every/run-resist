@@ -16,10 +16,13 @@ async function browserPage() {
   return { script, style, notice, scriptHash, styleHash };
 }
 
-export async function renderDocument({ frame, live = false, hosted = false, unavailable = false }) {
+export async function renderDocument({ frame, live = false, hosted = false, unavailable = false, businessName = null,
+  hosting = 'independent', collectorConfigured = false, integrity = null }) {
   const { script, style, notice, scriptHash, styleHash } = await (page ??= browserPage());
-  const data = JSON.stringify(frame).replaceAll('<', '\\u003c');
+  const site = ['local','business','independent'].includes(hosting) ? hosting : 'independent';
+  const data = JSON.stringify(hosted && integrity ? integrity : frame).replaceAll('<', '\\u003c');
   const isLive = live === true;
+  const company = hosted && businessName ? ` data-business="${businessName.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}"` : '';
   const csp = [
     "default-src 'none'",
     `script-src ${scriptHash}`,
@@ -42,7 +45,7 @@ export async function renderDocument({ frame, live = false, hosted = false, unav
 <style>${style}</style>
 </head>
 <body>
-<div id="resist" data-live="${isLive}"${hosted ? ` data-hosted="true" data-unavailable="${unavailable === true}"` : ''}></div>
+<div id="resist" data-live="${isLive}"${hosted ? ` data-hosted="true" data-hosting="${site}" data-collector="${collectorConfigured === true}" data-unavailable="${unavailable === true}"` : ''}${company}></div>
 <noscript>Enable JavaScript to open Resist.</noscript>
 <script id="resist-frame" type="application/json">${data}</script>
 <!--

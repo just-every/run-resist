@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "project": {
+    "schema": 1,
+    "projectId": "just-every/run-resist",
+    "name": "Resist",
+    "sourceRepository": "https://github.com/just-every/run-resist",
+    "license": "MIT",
+    "deployment": {
+      "target": "cloudflare-workers",
+      "artifactFile": "rer-worker-artifact.json"
+    },
+    "operations": {
+      "setup": "corepack enable pnpm && npm ci && pnpm exec playwright install --with-deps chromium",
+      "build": "npm run build",
+      "verify": "pnpm exec rer check --profile first-party && npm run verify",
+      "artifact": "npm run delivery:artifact",
+      "recovery": "Use a forward release fence for retained code and retain the reviewed migration history. Verify the native owner and a fresh collector reading after publication."
+    }
+  },
+  "managed": {
+    "workflowRef": "runeditrun/delivery/.github/workflows/trusted-build.yml@34cf6c23b5cb86eff0068049bc39feeb38c8ffa9",
+    "artifactFile": "rer-worker-artifact.json",
+    "buildProfile": "project",
+    "verificationProfiles": [
+      "full"
+    ]
+  },
+  "artifact": {
+    "workerDirectory": "server",
+    "assetsDirectory": "assets",
+    "mainModule": "index.mjs",
+    "specInputs": {
+      "wranglerFile": "server/wrangler.json",
+      "publicVariableNames": [],
+      "secretNames": [
+        "SESSION_SECRET",
+        "SETUP_TOKEN"
+      ],
+      "optionalSecretNames": [
+        "ACCOUNT_ID",
+        "INVENTORY_TOKEN",
+        "ANALYTICS_TOKEN",
+        "OWNER_BINDINGS",
+        "OWNER_BINDINGS_COUNT",
+        "OWNER_BINDINGS_0",
+        "OWNER_BINDINGS_1",
+        "OWNER_BINDINGS_2",
+        "OWNER_BINDINGS_3",
+        "OWNER_BINDINGS_4",
+        "OWNER_BINDINGS_5",
+        "OWNER_BINDINGS_6",
+        "OWNER_BINDINGS_7",
+        "OWNER_BINDINGS_8",
+        "OWNER_BINDINGS_9",
+        "OWNER_BINDINGS_10",
+        "OWNER_BINDINGS_11",
+        "OWNER_BINDINGS_12",
+        "OWNER_BINDINGS_13",
+        "OWNER_BINDINGS_14",
+        "OWNER_BINDINGS_15",
+        "OWNER_BINDINGS_16",
+        "OWNER_BINDINGS_17",
+        "OWNER_BINDINGS_18",
+        "OWNER_BINDINGS_19",
+        "OWNER_BINDINGS_20",
+        "OWNER_BINDINGS_21",
+        "OWNER_BINDINGS_22",
+        "OWNER_BINDINGS_23",
+        "OWNER_BINDINGS_24",
+        "OWNER_BINDINGS_25",
+        "OWNER_BINDINGS_26",
+        "OWNER_BINDINGS_27",
+        "OWNER_BINDINGS_28",
+        "OWNER_BINDINGS_29",
+        "OWNER_BINDINGS_30",
+        "OWNER_BINDINGS_31",
+        "RESIST_READERS"
+      ],
+      "providerEffects": [
+        "cloudflare-inventory",
+        "cloudflare-analytics",
+        "resist-manager-read"
+      ],
+      "healthPath": "/startup",
+      "initialSetup": {
+        "path": "/auth/setup-status",
+        "pendingStatus": 409,
+        "completeStatus": 200
+      },
+      "surfaces": {
+        "app": {
+          "path": "/",
+          "originVariable": "SITE_ORIGIN",
+          "signIn": {
+            "path": "/signin",
+            "loginHint": false,
+            "ownerSignIn": "/auth/owner-signin"
+          },
+          "readiness": [
+            {
+              "path": "/",
+              "statuses": [
+                303
+              ]
+            },
+            {
+              "path": "/signin",
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "path": "/frame",
+              "statuses": [
+                401
+              ]
+            }
+          ]
+        }
+      },
+      "recovery": "Use a forward release fence for retained code and retain the reviewed migration history. Verify the native owner and a fresh collector reading after publication."
+    }
+  },
+  "setup": {
+    "manifestFile": "rer-setup.json"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "resist",
+  "name": "Resist",
+  "version": "0.4.0",
+  "maturity": "initial",
+  "category": "infrastructure",
+  "categoryLabel": "Infrastructure",
+  "homepage": "https://github.com/just-every/run-resist",
+  "description": "Track Cloudflare traffic and managed Business release status in a private dashboard, with a separate scoped Worker defender.",
+  "spine": {
+    "id": "worker-observation",
+    "record": "A scoped Cloudflare reading or a signed release status for an approved Worker"
+  },
+  "capabilities": [
+    {
+      "id": "owner-dashboard",
+      "clauses": ["SITE-001", "SITE-002"]
+    },
+    {
+      "id": "worker-defender",
+      "clauses": ["DEF-001", "DEF-002", "DEF-003", "DEF-004"]
+    }
+  ],
+  "nonGoals": [
+    "Enforcement before a scoped defender is configured for it",
+    "Changing protection policy from the dashboard",
+    "Cloudflare traffic analytics or Tail observation through managed Business release checks",
+    "Sharing account-wide observations with individual Businesses"
+  ],
+  "externals": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "required": false,
+      "why": "Hosted Workers, D1 and provider analytics. Local owner preview works without a provider account.",
+      "data": ["Approved Worker inventory", "Aggregate request and edge activity"],
+      "adapters": []
+    }
+  ],
+  "deploy": {
+    "healthPath": "/health",
+    "publicPaths": ["/", "/health", "/signin"],
+    "notes": "Native owner sign-in protects the dashboard. Managed Business checks compare the approved app roster with signed release receipts and report matched, changed, unavailable or unverified. Account-owner grants provide Cloudflare traffic readings separately. The scoped defender starts in observation mode. Customer traffic enforcement requires separate configuration and an approved scoped grant."
+  }
+}

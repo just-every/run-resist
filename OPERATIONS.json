@@ -1,0 +1,181 @@
+{
+  "version": 2,
+  "project": "just-every/run-resist",
+  "runtime": {
+    "requirements": [
+      {
+        "name": "node",
+        "version": "22.20.0"
+      },
+      {
+        "name": "pnpm",
+        "version": "10.12.4"
+      }
+    ]
+  },
+  "requiredEnvironment": [],
+  "seedContract": {
+    "version": 1,
+    "profile": "first-party",
+    "adapter": "scripts/installer/local.mjs"
+  },
+  "documentation": {
+    "document": "OPERATIONS.md"
+  },
+  "commands": {
+    "install": {
+      "argv": [
+        "rer",
+        "install"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Install frozen project dependencies with the pinned pnpm runtime."
+    },
+    "setup": {
+      "argv": [
+        "rer",
+        "setup"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Prepare private local settings, apply the site D1 migrations and claim the native owner."
+    },
+    "dev": {
+      "argv": [
+        "rer",
+        "dev"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Run the Resist site on loopback using its own local database and native owner sign-in."
+    },
+    "preview": {
+      "argv": [
+        "rer",
+        "preview"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Serve the existing production Worker bundle on loopback using the same local database and native owner sign-in."
+    },
+    "build": {
+      "argv": [
+        "rer",
+        "build"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Bundle the Resist site Worker and schema to ignored build outputs."
+    },
+    "verify": {
+      "argv": [
+        "rer",
+        "verify"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Build and prove the product journeys against local runtimes and verify the production Worker output."
+    },
+    "reset": {
+      "argv": [
+        "rer",
+        "reset"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Remove local site data and private settings after explicit confirmation."
+    },
+    "deploy": {
+      "argv": [
+        "rer",
+        "deploy"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Plan or deploy the Resist site Worker and D1 with the standard owner-account deployment and native owner setup."
+    },
+    "export": {
+      "argv": [
+        "rer",
+        "export"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Write a private archive for the local D1 installation, excluding credentials, sessions and transient state."
+    },
+    "import": {
+      "argv": [
+        "rer",
+        "import"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Restore a verified archive into an empty local D1 installation."
+    },
+    "doctor": {
+      "argv": [
+        "rer",
+        "doctor"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Inspect runtime, dependency, project and local-state readiness."
+    },
+    "describe": {
+      "argv": [
+        "rer",
+        "describe"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Describe the command contract, local state and available flags."
+    },
+    "check": {
+      "argv": [
+        "rer",
+        "check"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Check the first-party project and command declarations."
+    },
+    "release": {
+      "argv": [
+        "rer",
+        "release"
+      ],
+      "inputs": [
+        "package.json",
+        "scripts/installer/local.mjs"
+      ],
+      "effects": "Prepare or verify a source release with an exact-ref Verify result, publication scan and public repository identity."
+    }
+  }
+}

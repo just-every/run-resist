@@ -1,6 +1,8 @@
 import {authenticate} from './auth.mjs';
 import {collect, health, latest} from './collector.mjs';
+import {deploymentIdentity} from './deployment.mjs';
 import {exactOrigin, localSite} from './origin.mjs';
+import {installedBusinessName, pairingResponse} from './pairing.mjs';
 import {renderDocument} from '../view/document.mjs';
 
 const jsonHeaders = {'Content-Type':'application/json; charset=utf-8'};
@@ -23,11 +25,8 @@ async function healthResponse(env, url) {
   const checkedAt = Number.isSafeInteger(reading?.checkedAt) && reading.checkedAt > 0 ? reading.checkedAt : null;
   const ready = version !== null && checkedAt !== null && reading.ready === true;
   const collection = {ready,checkedAt,version};
-  const {RER_DEPLOY_SOURCE:sourceSha, RER_DEPLOY_FINGERPRINT:fingerprint, RER_VERSION} = env;
-  const versionId = RER_VERSION?.id;
-  const managed = /^[a-f0-9]{40}$/.test(sourceSha) && /^[a-f0-9]{64}$/.test(fingerprint) &&
-    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(versionId);
-  if (!managed && !localSite(env, url)) return json(collection,ready ? 200 : 503);
+  const deployment = deploymentIdentity(env);
+  if (!deployment && !localSite(env, url)) return json(collection,ready ? 200 : 503);
 
   // The standard deploy probe checks availability before a collector has run.
   // Query the original installed schema, while reporting collection separately.
@@ -35,7 +34,7 @@ async function healthResponse(env, url) {
     .first().then(() => true, () => false) ?? false;
   return json({
     ok, status:ok ? 'ok' : 'unavailable', ...collection,
-    deployment:managed ? {sourceSha,fingerprint,versionId} : null,
+    deployment,
   },ok ? 200 : 503);
 }
 
@@ -49,6 +48,8 @@ async function dispatch(request, env) {
     return healthResponse(env,url);
   }
 
+  const pairing = await pairingResponse(request,env,url);
+  if (pairing) return pairing;
   const authorization = await authenticate(request,env);
   if (authorization !== null) return authorization;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -63,7 +64,11 @@ async function dispatch(request, env) {
     return json(stored.frame);
   }
 
-  const html = await renderDocument({...stored,live:true,hosted:true});
+  const businessName = await installedBusinessName(env);
+  const hosting = localSite(env,url) ? 'local' : env.RER_OWNER_CLAIM_INSTALLATION_ID ? 'business' : 'independent';
+  const integrity = stored.frame?.source === 'deployment-integrity' ? stored.frame : null;
+  const html = await renderDocument({...stored,live:true,hosted:true,businessName,hosting,integrity,
+    frame:integrity ? null : stored.frame,collectorConfigured:Boolean(env.SITE_RELEASE && env.ACCOUNT_ID)});
   return new Response(html,{headers:{...htmlHeaders,'Referrer-Policy':'strict-origin'}});
 }
 

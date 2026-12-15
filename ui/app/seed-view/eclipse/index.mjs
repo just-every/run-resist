@@ -13,6 +13,7 @@ import {analyticsDirectory} from './shell/directory.mjs';
 import {accessDeadline,accessProblem,isTime,readerPolling,viewStatus} from './shell/feed.mjs';
 import {historyControls} from './shell/history.mjs';
 import {activeWindow,atCursor,scopeLabel} from './shell/measure.mjs';
+import {mountIntegrity} from './shell/integrity.mjs';
 import {hostedStandby} from './shell/standby.mjs';
 import {fieldToolbar} from './shell/toolbar.mjs';
 
@@ -25,6 +26,8 @@ function hostedEvidenceState(frame) {
 
 export function mountEclipse(root,initial,{hosted = false,unavailable = false} = {}) {
   document.documentElement.dataset.eclipse = '';
+  if (hosted && initial?.source === 'deployment-integrity') return mountIntegrity(root,initial);
+  const unconfigured = hosted && root.dataset.collector !== 'true' && initial === null;
   const {source,scope} = initial ?? {source:'analytics',scope:'account'};
   const emptyFrame = () => ({version:1,source,scope,targets:[],asOf:null,feed:{state:'unavailable'}});
   const analytics = source === 'analytics';
@@ -46,7 +49,9 @@ export function mountEclipse(root,initial,{hosted = false,unavailable = false} =
   const go = name => {if (location.hash !== '#' + name) location.hash = name;};
   const header = consoleHeader(routes,{
     onSeed:script => focusWorker(script,true),onRecording:switchRecording,onHosted:() => receipts?.hosted(),hosted,analytics,
+    businessName:root.dataset.business,
   });
+  delete root.dataset.business;
   header.defender?.update(estate,performance.getEntriesByType('navigation')[0]?.requestStart ?? 0);
   const mast = eclipseMast();
   const stage = el('section','ecl-stage');
@@ -108,11 +113,11 @@ export function mountEclipse(root,initial,{hosted = false,unavailable = false} =
   const blockedHeader = el('p','ecl-kicker');
   const blockedTitle = el('h1','page-title','Evidence unavailable');
   const blockedText = el('p','ecl-blocked-text');
-  const standby = hosted ? hostedStandby() : null;
+  const standby = hosted ? hostedStandby(root.dataset.hosting) : null;
   const blocked = standby?.node ?? el('main','ecl-main ecl-blocked',blockedHeader,blockedTitle,blockedText);
   for (const node of [defence,other,blocked]) node.tabIndex = -1;
   const footerTime = el('span');
-  const footer = el('footer','ecl-footer',el('span','','Resist · Private defence console'),footerTime);
+  const footer = el('footer','ecl-footer',el('span','','Resist · Private console'),footerTime);
   root.replaceChildren(header.node,defence,other,blocked,footer);
 
   const usage = analytics ? [] : [
@@ -162,7 +167,7 @@ export function mountEclipse(root,initial,{hosted = false,unavailable = false} =
     defence.hidden = concealed || route !== 'defence';
     other.hidden = concealed || route === 'defence';
     blocked.hidden = !concealed;
-    if (standby) standby.set(ended ? 'ended' : waiting ? failed ? 'unavailable' : 'waiting' : null);
+    if (standby) standby.set(ended ? 'ended' : waiting ? failed ? 'unavailable' : unconfigured ? 'off' : 'waiting' : null);
     else if (waiting) {
       blockedHeader.textContent = 'Private reader';
       blockedTitle.textContent = failed ? 'Evidence unavailable' : 'Waiting for evidence';
@@ -181,7 +186,8 @@ export function mountEclipse(root,initial,{hosted = false,unavailable = false} =
     if (changed) window.scrollTo({top:0,behavior:'instant'});
   }
 
-  const feedStatus = () => viewStatus(frame,{failed,locked,ended,waiting,replay:cursor !== null});
+  const feedStatus = () => unconfigured && waiting && !failed ?
+    {label:'Collection off',tone:'blue',stale:true} : viewStatus(frame,{failed,locked,ended,waiting,replay:cursor !== null});
 
   function updateField() {
     const target = displayed.targets.find(item => item.script === selected);
