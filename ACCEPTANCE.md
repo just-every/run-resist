@@ -15,12 +15,18 @@ the following:
 3. The standard Business app appears in `installations.list`, its `app.pair` trust settings were deployed with
    `rer deploy --pair`, and `app.verify_owner` confirms the managed owner setup. The owner can open the app through
    Business **Open** and complete native sign-in.
-4. If managed app status is enrolled, read the manager-only observation after the scheduled sample. `not_enrolled`,
+4. For managed status, preview the full approved list with the paired command. Verify the stored state, membership and
+   withdrawal history against the last private record. Guard the write with `--apply --if-roster` using this preview's
+   revision. Confirm `match` and the target count. Guard an immediate repeat with the returned revision and verify
+   `unchanged` with no write. In an isolated rehearsal, interleave a second approved change and verify that a stale
+   preview or stale repeat fails without replacing it. Verify a removal needs the exact previous set of seed and script
+   pairs. Never test conflicting writes on a customer's installation.
+5. Read the manager-only observation after the scheduled sample. `not_enrolled`,
    `waiting` or `stale` is not current monitoring. Only an `observation.status` of `current` returns states for every
    target in the full approved roster. Of those states, only `matched` confirms signed release identity; `changed`,
    `unavailable` or `unverified` needs follow-up. The current session, grant, signed policy and enrollment expiry must be
    valid. This readback is not traffic analytics, request enforcement or Tail coverage and does not require owner sign-in.
-5. An authorized owner session can see only the approved dashboard data. A signed-out request cannot read the private
+6. An authorized owner session can see only the approved dashboard data. A signed-out request cannot read the private
    data frame.
 
 The managed Business Worker receives the owner and pairing trust settings, not shared-account estate credentials or
@@ -60,10 +66,11 @@ controls do not establish comprehensive blocking or universal traffic coverage.
 For the standard managed deployment, retain the `rer deploy` result, the session's Resist tool entry, the app listed by
 `installations.list`, the `app.pair` trust file and paired deploy result, and `app.verify_owner` readback. Verify the
 expected Business deployment record, Worker and D1, then have the owner open Resist through Business **Open** and
-complete native sign-in. If managed status is enrolled, retain the full roster, current signed target receipts, enrollment
+complete native sign-in. If managed status is enrolled, retain the full seed and Worker pairs, signed receipts, enrollment
 expiry and each reported status. Confirm the company's existing runbook has the daily manager duty. Do not treat this
-status as traffic analytics or defender evidence. On a confirmed withdrawal, verify an explicit `--disconnect --apply`
-using the still-approved grant, active session and exact dashboard receipt; an opt-out alone does not clear the connection.
+status as traffic analytics or defender evidence. On confirmed withdrawal preview `--disconnect` using the still-approved
+grant, active session and exact dashboard receipt. Verify `--disconnect --apply --if-roster` with this private revision
+clears a previously enrolled list to `empty` with `retired` true. An opt-out alone does not clear the connection.
 
 ## Update and recovery
 

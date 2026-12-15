@@ -86,45 +86,74 @@ does not create a second site, and does not provide Cloudflare analytics, reques
 
 ### Enroll managed app status
 
-Use the current approved Business grant, active session and policy. The dashboard receipt and every target receipt must
-be absolute paths to paired, signed, fresh `rer deploy` releases for this same Business. Run after successful app
-deployments and on each manager pass:
+Use the current approved Business grant, active session, signed policy and fresh managed bridge from the trusted
+handover. Run from the verified Resist checkout. Use the absolute, private `.rer/deploy/<environment>.json` receipt
+for this dashboard and each approved sibling. Reconcile current signed selections, paired releases and policy adoption
+against the last confirmed company record. Never omit a held, missing or ambiguous app to make the command pass.
 
-```sh
-rer business run --grant "$grant" -- node seeds/managed/command.mjs \
-  --session "$session" \
-  --dashboard "$dashboard_receipt" \
-  --target "$target_seed=$target_receipt" \
-  --apply
-```
-
-Repeat `--target` for every app in the full approved roster. Omit `--apply` for read-only verification. Normal enrollment
-requires the same Business, current grant, active session and signed policy, paired owner receipts, and signed fresh app
-releases. It stores private integrity status only; it does not collect Cloudflare analytics, enforce requests or install a
-Tail source. The health-only enrollment is bounded to 36 hours; renew it on the daily manager pass, sooner if the signed
-policy requires it, and after any app deployment or policy change. A Business Stop or expired signed policy suspends
-checks.
-
-Enrollment is not evidence that monitoring is current. Before enrollment, `observation.status` is `not_enrolled`; after
-applying, run the same command without `--apply` to read the scheduled observation. Check `observation.status` for
-`waiting`, `current` or `stale`, then inspect `observation.targets` when the status is `current`. Only a target state of
-`matched` confirms the signed release identity; `changed`, `unavailable` and `unverified` need investigation. A command
-action such as `verified` confirms the proposed operation, not receipt of a current sample. This is a manager-only
-readback and does not require the owner to sign in or expose the private dashboard data frame.
-
-On confirmed withdrawal or opt-out, reconcile the full approved roster on the next manager pass; the removed app is no
-longer enrolled once that update is adopted. A signed Stop or pause suspends checks when the Worker adopts it. If the
-whole Business withdraws, send a separate disconnect using the same approved Business grant, active session and exact
-paired dashboard receipt. No sibling receipts or current policy are needed for this reduction:
+**Preview before every write, including setup and daily renewal.** Repeat `--target` for the complete approved list
+of up to 32 siblings. Do not include Resist itself. This first command reads only.
 
 ```sh
 rer business run --grant "$grant" -- node seeds/managed/command.mjs \
   --session "$session" --dashboard "$dashboard_receipt" \
-  --disconnect --apply
+  --target "$target_seed=$target_receipt"
 ```
 
-An opt-out alone does not reach the dashboard. Reconcile or disconnect promptly; otherwise a prior status connection may
-remain until a signed Stop or pause is adopted or its 36-hour lease expires.
+Read the private `roster` result. It describes the stored enrollment relative to this exact proposal. The response
+does not name the previous apps or return their readings when they differ.
+
+| Result | Manager decision |
+| --- | --- |
+| `state: empty` | Confirm first setup. If `retired` is true, a withdrawal was recorded. Require a confirmed decision to resume. |
+| `state: match` | The active list and deployment pins agree. Check signed policy and expiry before renewal. |
+| `state: different`, `sameMembers: true` | Every seed and Worker script still agrees. Verify the new release, authority or elapsed lease before re-enrollment. |
+| `state: different`, `sameMembers: false` | Reconcile membership against the full private record. Where current receipts allow, preview that previous list and confirm `sameMembers` first. If any prior member or intended change is uncertain, stop without writing. |
+
+`observation.status: not_enrolled` can mean either an empty or a different roster, including expired enrollment.
+It never authorizes a replacement. If current authority cannot be verified, the command can refuse the preview itself.
+
+**Apply the reviewed list.** Use the exact preview arguments and pass its private `roster.revision` as
+`reviewed_revision`. This comparison is bound to the dashboard, proposed releases, stored connection and authority.
+It never grants permission. Keep it out of public logs, source control and durable company notes.
+
+```sh
+rer business run --grant "$grant" -- node seeds/managed/command.mjs \
+  --session "$session" --dashboard "$dashboard_receipt" \
+  --target "$target_seed=$target_receipt" \
+  --apply --if-roster "$reviewed_revision"
+```
+
+For an approved removal or Worker script replacement, append `--prior-member "$prior_seed=$prior_script"` once
+for **every** member of the previous roster, including retained members. Use the Worker name from the previous
+verified receipt, without a URL. The command checks the entire set without revealing the missing entries.
+An addition that retains every old member or a release update on the same script needs no prior-member arguments.
+Never disconnect to work around a conflict. An unguarded target apply is limited to first setup or an active exact match.
+
+**Check the write and repeat.** Expect `roster.state: match` and the full target count. For an immediate repeat, replace
+`reviewed_revision` with the successful apply's **returned** revision, omit any `--prior-member` arguments, and run
+the same guarded apply. Expect `action: unchanged` and `changed: false`. On any conflict, uncertain write, changed
+selection or unexpected result, stop. Reconcile the private record and current releases, then review a fresh preview.
+Never substitute a new revision and retry automatically.
+
+**Read back coverage.** After the scheduled check, rerun the read-only preview. Only `observation.status: current`
+returns target readings. Confirm `matched` for each approved release. Investigate `changed`, `unavailable` or `unverified`,
+and report `waiting`, `stale` or `not_enrolled` as missing coverage. A successful apply alone does not establish a
+current reading. This manager read requires neither owner sign-in nor dashboard frame access.
+
+**Withdraw promptly.** For one withdrawn app, use the reviewed removal above. For a confirmed whole-Business opt-out
+or last withdrawal, preview the disconnect below with the still-approved grant, active session and exact paired
+dashboard receipt. No sibling receipts, prior-member arguments or current policy are needed for this reduction.
+
+```sh
+rer business run --grant "$grant" -- node seeds/managed/command.mjs \
+  --session "$session" --dashboard "$dashboard_receipt" --disconnect
+```
+
+Use only this disconnect preview's revision. Repeat with `--disconnect --apply --if-roster "$reviewed_revision"`
+and verify `state: empty` with `retired: true` on readback. Explicit withdrawal during setup also invalidates any
+earlier empty preview. A disconnect returns no observation. An opt-out alone does not reach the dashboard. Checks
+may continue until disconnect, adopted Stop or pause, signed policy expiry or the 36-hour lease ends.
 
 For Cloudflare aggregate analytics, an account owner may separately configure a direct site installation using the
 [site installation guide](../seeds/site/deploy/README.md) and credentials for an account they control. That direct account
@@ -146,14 +175,16 @@ observation and defender workflow is documented in
 
 ## Daily manager duty
 
-Record this workflow in the company's existing runbook, in `record/tools/resist.md` and the standing manager schedule in
-`record/manager-jobs.md`. After all setup helpers return, hand the duty to the manager; after every deployment, rollback
-or pairing, and on each daily manager pass, reconcile the complete approved app roster and verify each managed status.
-Record the working directory, absolute private receipt paths, signed release identities, last observation and next due.
-Recheck current policy, signed receipts and enrollment expiry; alert on missing coverage. If a release is held or a
-receipt is missing or ambiguous, keep the last verified roster and resolve it explicitly. Do not remove a target
-automatically because its state is unclear. A confirmed withdrawal is different: send the explicit `--disconnect --apply`
-operation above because the opt-out itself does not clear the Worker connection.
+After all setup helpers return, give the manager the verified checkout and private receipts. In the company's existing
+`record/tools/resist.md`, retain the complete last verified seed and Worker script pairs, absolute receipt paths,
+signed release identities, enrollment expiry, last observation and withdrawal procedure. Schedule the next pass in
+`record/manager-jobs.md`. Keep comparison values transient and the record private.
+
+On every daily pass and after a deployment, rollback, pairing or policy change, recheck the handover, current policy,
+receipts and entire approved roster. [Preview, reconcile, apply with the reviewed revision and check the result](#enroll-managed-app-status).
+Renew before the 36-hour limit or any shorter signed policy deadline. A signed Stop or policy expiry suspends checks.
+Alert on missing coverage. If there are no eligible siblings, record the gap and revisit. Preserve the last verified
+list when evidence is ambiguous. Clear it only for an explicit confirmed withdrawal.
 
 ## Independent Cloudflare account owner
 

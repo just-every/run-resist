@@ -38,11 +38,19 @@ Setup helpers must leave the ongoing manager duty in the company's existing runb
 rollback or pairing, and each daily manager pass, reconcile the full approved roster and verify every managed status.
 Recheck policy, signed receipts and expiry; alert on missing coverage. The health-only enrollment lasts no more than 36
 hours and renews daily, subject to any shorter signed policy. If a release is held or a receipt is missing or ambiguous,
-keep the last verified roster and resolve it explicitly; do not remove a target automatically.
-For a confirmed Business withdrawal or opt-out, explicitly run `--disconnect --apply` with the current approved grant,
-active session and exact paired dashboard receipt. The opt-out does not clear the Worker connection itself; disconnect
-promptly. This reduction does not need sibling receipts or current policy, but it still needs that grant, session and
-dashboard identity.
+keep the last verified roster and resolve it explicitly. Do not remove a target automatically.
+
+Keep the full previous seed and Worker name pairs with the verified private receipts. On every pass follow the
+[managed command sequence](docs/ONBOARDING.md#enroll-managed-app-status). Preview the complete proposed set first.
+Review `roster.state`, `sameMembers` and `retired`, even when `observation.status` is `not_enrolled`. Never write on
+uncertain membership. Use `--apply --if-roster` with that preview's private revision. Removing or replacing any
+script also needs `--prior-member seed=script` for every previous member. Guard an immediate repeat with the revision
+from the successful apply. On conflict stop for fresh review and never retry automatically. Keep revisions out of logs.
+
+For a confirmed Business withdrawal or opt-out, preview `--disconnect` and then use `--disconnect --apply --if-roster`
+with the disconnect preview's revision, current approved grant, active session and exact paired dashboard receipt.
+An opt-out alone does not clear the Worker connection. Disconnect promptly. No sibling receipts or current policy
+are needed for this reduction.
 
 ## Independent account setup
 

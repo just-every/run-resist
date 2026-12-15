@@ -38,6 +38,9 @@ Cloudflare's own [Workers metrics](https://developers.cloudflare.com/workers/obs
 1. A direct site owner can identify the current scope, Worker roster, reading interval, data source, freshness and visible coverage gaps.
 2. Scheduled collection can continue while the owner's browser is closed; missing or delayed readings remain distinguishable from a zero count.
 3. Managed Business status compares signed app-release receipts every minute for the full approved roster and reports `matched`, `changed`, `unavailable` or `unverified`; its health-only enrollment expires within 36 hours, renews daily and stops when signed policy expires. It does not provide Cloudflare analytics, request enforcement or Tail observation.
+   The paired manager can compare the proposed and stored rosters privately and condition each write on the reviewed
+   revision. A different enrollment cannot be replaced by an unguarded target apply. Dropping or replacing a Worker
+   requires the complete prior membership. An explicit whole-Business withdrawal remains available separately.
 4. Provider sampling, attribution limits, absent data and unsupported sources remain visible as uncertainty. The dashboard does not claim complete request capture or application health.
 
 ### Scoped defender
@@ -90,7 +93,7 @@ Agents operate Resist for a named account operator or Business role using the ma
 | --- | --- | --- | --- |
 | `rer business run --grant "$grant" -- rer deploy` | Provision or update the standard private Business dashboard through the owner-deployment adapter, including its D1 and native owner setup. `app.pair` and `rer deploy --pair` connect the app to Business. | SITE-001 | standard, external, access, security, destructive |
 | `rer setup`, `rer build`, `rer verify` | Prepare local setup, build the production Worker, run the declared product journeys and inspect its local deployment specification. | SITE-001, SITE-002 | standard, security |
-| `rer business run --grant "$grant" -- node seeds/managed/command.mjs ...` | Enroll the complete approved Business roster of signed app-release receipts in the same dashboard and renew health-only status. It reports `matched`, `changed`, `unavailable` or `unverified`; on confirmed withdrawal, `--disconnect --apply` clears the connection with the current grant, session and dashboard receipt. | SITE-002 | standard, external, access, security |
+| `rer business run --grant "$grant" -- node seeds/managed/command.mjs ...` | Preview the complete approved Business roster. Use `--apply --if-roster` to enroll or renew signed releases, adding every `--prior-member` on removal or replacement. For a confirmed withdrawal, preview `--disconnect` and clear with its reviewed revision under the current grant, session and dashboard receipt. | SITE-002 | standard, external, access, security |
 | `rer business run --grant "$grant" -- node seeds/activation/run.mjs ...` | Optional direct-account workflow: with its approved grants, receipts, runtime readers, prior site custody and standing scope, reconcile that account's site and publish or renew its observing defender. It does not change application routes, code, mode or Tail configuration. | SITE-002, DEF-001, DEF-002 | standard, external, access, security, destructive |
 | `node seeds/rer/release.mjs setup`, `build`, `deploy` | Prepare and operate the optional independent dashboard grant or scoped defender using exact Cloudflare inventory, approved grant and custody receipts. | SITE-001, SITE-002, DEF-001, DEF-002 | standard, external, access, security, destructive |
 | `pnpm run resist-seeds -- validate`, `status`, `alerts`, `watch`, `doctor`, `view` | Validate a selected defender scope and inspect its health, receipts, alerts and coverage. | DEF-001, DEF-002, DEF-003 | standard, external, sensitive |
@@ -128,7 +131,7 @@ Judged from the code and tests at commit `c81a08ccdb64653d3186d78f8ddfce41521878
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
 | SITE-001 | Dedicated owner dashboard | published | partial | `seeds/site.mjs`, `seeds/site/auth/signin.mjs` | Live hosting, owner handoff and continuing D1 operation must be verified for each Business installation. |
-| SITE-002 | Scoped scheduled readings | published | partial | `seeds/site/collector.mjs`, `seeds/managed/enroll.mjs`, `test/managed-integrity.test.mjs` | A managed check requires a current roster and policy. Cloudflare readings require approved readers and fresh provider data. |
+| SITE-002 | Scoped scheduled readings | published | partial | `seeds/site/collector.mjs`, `seeds/managed/enroll.mjs`, `test/managed-integrity.test.mjs`, `test/managed-roster.test.mjs` | A managed check requires a current roster and policy. Cloudflare readings require approved readers and fresh provider data. |
 | DEF-001 | Verified enrollment | published | partial | `seeds/fleet.mjs`, `seeds/cli/grant.mjs` | Each target account and serving identity must be rechecked at deployment. |
 | DEF-002 | Observation and incident evidence | published | partial | `seeds/metrics.mjs`, `seeds/runtime/coverage-watch.mjs` | Source freshness and target coverage must be verified against the live installation. |
 | DEF-003 | Bounded request-path controls | published | partial | `seeds/engine/response.mjs`, `seeds/engine/edge.mjs` | An effect is established only for a live verified path and the exact scope in its active grant. |

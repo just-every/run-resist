@@ -21,8 +21,10 @@ an approved policy and a verified connection for each app.
    deployment receipt, environment and database.
 2. Pair the app with the returned trust settings. The owner can then choose **Open** in Business to sign in.
 3. [Enroll the approved apps](docs/ONBOARDING.md#enroll-managed-app-status) using their signed release receipts.
+   Review the complete list before every apply. Use the private revision from the preview to protect the write
+   and the returned revision to protect a repeat. If the prior membership is unclear, leave the installation unchanged.
    The dashboard checks deployment identity without receiving account-wide Cloudflare credentials.
-4. After the first scheduled check, run the same manager command without `--apply`. Only a `current` observation
+4. After the first scheduled check, run the read-only preview again. Only a `current` observation
    includes app results. A `matched` app reported the identifiers expected for its signed release. Investigate
    `changed`, `unavailable` or `unverified` results. The check does not measure traffic or prove that requests were blocked.
 

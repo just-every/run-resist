@@ -5,10 +5,10 @@ import {requireInput, step} from '../activation/state.mjs';
 import {readIntegrity} from '../site/collector/integrity.mjs';
 import {authorize} from './business.mjs';
 import {provider, serving} from './provider.mjs';
+import {checkReview, conflict, retired, review, stored} from './roster.mjs';
 import {connection, identity, lifetime, managedRuntime, watchScope} from './scope.mjs';
 
 const inactive = 'Refresh the verified owner, installation and signed Business policy. Paused or expired authority cannot enroll apps.';
-const conflict = 'The dashboard has a different connection or changed during enrollment. Check its current scope before retrying.';
 const pending = 'Dashboard update unconfirmed. Verify the current owner deployment and D1 readback before repeating.';
 // If the next daily run could be the last chance to renew, allow six hours
 // for scheduling drift. Immediate repeats still avoid a write.
@@ -16,12 +16,11 @@ const renewWithin = 30 * 60 * 60 * 1000;
 
 async function proposal(ctx, env, row, targets) {
   const auth = ctx.authority;
-  const prior = row.connection && JSON.parse(row.connection);
-  const existing = prior?.managed;
-  requireInput(!row.connection || Object.hasOwn(prior,'managed') && await connection(existing) === row.connection &&
-    (!existing || existing.business.id === auth.business.id),conflict);
+  const existing = await stored(row.connection,auth.business);
   if (ctx.disconnect) {
-    return {action:existing ? 'disconnected' : 'unchanged',raw:existing ? await connection(null) : row.connection};
+    // A first opt-out can race setup before anything has been enrolled.
+    if (!existing && row.connection !== null) return {action:'unchanged',state:'empty',raw:row.connection};
+    return {action:'disconnected',state:existing ? 'different' : 'empty',raw:retired()};
   }
   const business = {...auth.business,agent:auth.agent,grant:auth.grant};
   requireInput(currentPair(row,env,business) &&
@@ -30,10 +29,11 @@ async function proposal(ctx, env, row, targets) {
   const issued = Date.now();
   const same = existing && isDeepStrictEqual(scope,{business:existing.business,identity:existing.identity,targets:existing.targets}) &&
     await watchScope(env,row,row.connection);
-  if (same && existing.expires - issued > renewWithin) return {action:'unchanged',raw:row.connection};
+  const state = !existing ? 'empty' : same ? 'match' : 'different';
+  if (same && existing.expires - issued > renewWithin) return {action:'unchanged',state,raw:row.connection};
   const raw = await connection({...scope,epoch:same ? existing.epoch : crypto.randomUUID(),issued,expires:issued+lifetime});
   requireInput(await watchScope(env,row,raw),inactive);
-  return {action:same ? 'renewed' : 'enrolled',raw};
+  return {action:same ? 'renewed' : 'enrolled',state,raw};
 }
 
 async function observation(env,query,read,confirmed,proposal) {
@@ -45,7 +45,7 @@ async function observation(env,query,read,confirmed,proposal) {
     return {status:'not_enrolled',checkedAt:null,validUntil:null,targets:[]};
   const current = async () => {
     const row = await read();
-    requireInput(row.connection === confirmed.connection && currentPair(row,env,managed.business),inactive);
+    requireInput(isDeepStrictEqual(row,confirmed) && currentPair(row,env,managed.business),inactive);
     const scope = await watchScope(env,row,row.connection);
     requireInput(scope,inactive);
     return scope;
@@ -80,25 +80,33 @@ export async function enroll(ctx) {
     return row;
   };
   const row = await step(pending,read);
-  const {action,raw} = await step(inactive,() => proposal(ctx,env,row,apps.map(app => app.target)));
+  const targets = apps.map(app => app.target);
+  const {action,state,raw} = await step(inactive,() => proposal(ctx,env,row,targets));
   await authorize(ctx);
   requireInput((await Promise.all(releases.map(r => r.check()))).every(Boolean),conflict);
+  checkReview(ctx,dashboard,targets,row,state);
   if (ctx.apply && raw !== row.connection) {
     await step(pending,async () => {
       // Recheck the exact owner, release, policy and prior connection in the
       // same statement as the write. No sibling database is ever queried.
-      const conditions = ctx.disconnect ? '' : ` AND stopped=0 AND local_paused=0 AND document=? AND envelope=?
-        AND json_extract(envelope,'$.exp') > unixepoch()`;
+      // A withdrawal can run without a policy. Still compare the exact rows
+      // that were reviewed, including the absence of an adopted policy.
+      const fields = ['stopped','local_paused','document','envelope'];
+      const snapshot = fields.map(key => key + (row[key] === null ? ' IS NULL' : '=?')).join(' AND ');
+      const values = fields.map(key => row[key]).filter(value => value !== null);
+      const active = ctx.disconnect ? '' : ` AND stopped=0 AND local_paused=0 AND json_extract(envelope,'$.exp') > unixepoch()`;
+      const renewal = action === 'renewed' ? ` AND json_extract(connection,'$.managed.expires') > unixepoch('subsec')*1000` : '';
       const changed = await query(`INSERT INTO resist_activation(singleton,connection)
-        SELECT 1,? FROM (${managedQuery}) WHERE COALESCE(connection,'')=? AND owner_id=?${conditions}
+        SELECT 1,? FROM (${managedQuery}) WHERE COALESCE(connection,'')=? AND owner_id=? AND ${snapshot}${active}${renewal}
         ON CONFLICT(singleton) DO UPDATE SET connection=excluded.connection RETURNING singleton`,
-      [raw,...inputs,row.connection ?? '',row.owner_id,...(ctx.disconnect ? [] : [row.document,row.envelope])]);
+      [raw,...inputs,row.connection ?? '',row.owner_id,...values]);
       requireInput(changed.length === 1 && changed[0].singleton === 1,conflict);
     });
   }
   const confirmed = await step(pending,read);
-  requireInput(confirmed.connection === (ctx.apply ? raw : row.connection),conflict);
+  requireInput(isDeepStrictEqual(confirmed,ctx.apply ? {...row,connection:raw} : row),conflict);
+  const roster = review(ctx,dashboard,targets,confirmed,ctx.apply ? (ctx.disconnect ? 'empty' : 'match') : state);
   const result = ctx.disconnect ? null : await step(pending,() => observation(env,query,read,confirmed,raw));
   return {action:ctx.apply ? action : 'verified',changed:ctx.apply && raw !== row.connection,
-    targets:apps.length,expiresAt:ctx.apply && result ? JSON.parse(raw).managed.expires : null,observation:result};
+    roster,targets:apps.length,expiresAt:ctx.apply && result ? JSON.parse(raw).managed.expires : null,observation:result};
 }

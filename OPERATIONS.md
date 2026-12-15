@@ -82,21 +82,25 @@ for verification and existing app updates.
 For approved current Business apps, link signed deployment receipts to the same dashboard. This managed workflow
 compares release identity every minute and reports `matched`, `changed`, `unavailable` or `unverified`. It requires the
 current approved Business grant, an active session and policy, paired owner receipts, and signed fresh app releases. Use
-absolute receipt paths and the trusted Platform bridge loaded above; never put it or shared-account credentials in the
-application environment:
+absolute receipt paths and the trusted Platform bridge loaded above. Keep it and shared-account credentials out of the
+application environment. First preview the full approved roster, repeating `--target` for every eligible sibling.
 
 ```sh
 rer business run --grant "$grant" -- node seeds/managed/command.mjs \
-  --session "$session" \
-  --dashboard "$dashboard_receipt" \
-  --target "$target_seed=$target_receipt" \
-  --apply
+  --session "$session" --dashboard "$dashboard_receipt" \
+  --target "$target_seed=$target_receipt"
 ```
 
-Repeat `--target` for every app in the full approved roster. Omit `--apply` for a read-only check. Normal enrollment
-requires the current Business grant, active session and signed policy, paired owner receipts, and signed fresh app
-releases. It stores private deployment checks against the approved signed releases. It does not collect Cloudflare
-analytics, enforce requests, inspect Tail events or need provider credentials in the dashboard.
+Review `roster.state` even when the observation says `not_enrolled`. Check `retired` on an empty list before resuming
+a withdrawn enrollment. An active `match` can renew. For `different`, `sameMembers` confirms whether the entire set
+of seed and Worker names still agrees despite changed releases or an expired lease. Verify the previous list and all
+approved changes against the company's private record. When uncertain, do not write.
+
+Follow the [review and apply procedure](docs/ONBOARDING.md#enroll-managed-app-status). Add
+`--apply --if-roster "$reviewed_revision"` using the private preview's `roster.revision`. To drop or replace a member,
+also repeat `--prior-member "$prior_seed=$prior_script"` for each prior member. Confirm the new list matches.
+On immediate repeat, use the successful apply's returned revision and omit the prior members. Expect `unchanged`.
+Stop for fresh review on conflict. Never automatically retry or log comparison values publicly.
 
 After enrollment, use a read-only run to check `observation.status`. It can be `not_enrolled`, `waiting`, `current`
 or `stale`. Only `current` returns `observation.targets`. A target marked `matched` reported the expected release
@@ -108,7 +112,7 @@ The health-only enrollment is bounded to 36 hours and renews on the daily manage
 policy. Record this standing duty in the company's existing `record/tools/resist.md` runbook and `record/manager-jobs.md`
 schedule. After all setup helpers return, hand it to the manager; after each deployment, rollback or pairing, and on each
 daily pass, reconcile the complete roster, verify every status and alert on missing coverage. Record the working
-directory, absolute private receipt paths, signed release identities, last observation and next due. Recheck policy,
+directory, full seed and Worker pairs, private receipt paths, signed releases, observation and next due. Recheck policy,
 receipts and expiry. If a release is held or a receipt is missing or ambiguous, keep the last verified roster and resolve
 it explicitly; do not remove a target automatically.
 
@@ -121,8 +125,11 @@ promptly or checks can continue until policy suspension or the 36-hour lease exp
 ```sh
 rer business run --grant "$grant" -- node seeds/managed/command.mjs \
   --session "$session" --dashboard "$dashboard_receipt" \
-  --disconnect --apply
+  --disconnect
 ```
+
+After confirming the withdrawal, repeat with `--disconnect --apply --if-roster "$reviewed_revision"` using this
+disconnect preview's private revision. Verify `roster.state` is `empty` without applying again.
 
 For Cloudflare aggregate analytics, use a direct account-owner site installation as described below.
 
