@@ -1,35 +1,43 @@
 # Resist
 
-Resist provides a private Cloudflare dashboard, a managed Business view of signed app release status, and a separately
-installed scoped Worker defender. The dashboard and defender are different services: hosting the dashboard does not put
-it in a request path or enable protection.
+Resist checks the apps a Business has deployed and shows the results in a private dashboard. A separate Worker
+defender can detect unusual traffic and apply approved controls to specific apps.
 
 ## Choose what to install
 
 | Launch | What it does | Where to start |
 | --- | --- | --- |
-| Standard Run Edit Run Business | The current Business grant wraps `rer deploy` to manage a private dashboard Worker and D1, then pairs the app for native owner sign-in. Managed enrollment reports the current status of signed app releases in that same dashboard. | [Business setup and onboarding](docs/ONBOARDING.md) |
-| Independent Cloudflare account | An account owner can publish a separately managed dashboard Worker and D1 from an explicit site grant and collect its approved Cloudflare aggregate readings. | [Independent dashboard installation](seeds/site/deploy/README.md) |
-| Scoped defender | A separate Worker checks only the Workers and serving versions in its approved grant. It can observe, alert and, when explicitly configured and connected, apply bounded request-path controls. | [Defender installation](seeds/INSTALL.md) |
+| Run Edit Run Business | Compares each approved app’s live deployment details with its signed release every minute. | [Business setup and onboarding](docs/ONBOARDING.md) |
+| Independent Cloudflare account | Collects traffic and edge activity for Workers the account owner authorizes. | [Dashboard installation](seeds/site/deploy/README.md) |
+| Scoped defender | Observes selected Workers, raises alerts and can apply bounded controls when authorized and connected. | [Defender installation](seeds/INSTALL.md) |
 
-Run Edit Run managers: add the [managed status and daily reconciliation duty](docs/ONBOARDING.md#daily-manager-duty) to the company's existing runbook.
+Installing the dashboard leaves customer traffic unchanged. Traffic controls require a separate defender release,
+an approved policy and a verified connection for each app.
 
-The dashboard is a private read surface. A managed Business view reports signed app-release status; an independent account-owner site can collect Cloudflare readings. Neither inspects or changes application requests, enforces a policy or installs the defender. Resist protection requires its own defender release and a separately reviewed connection for each app.
+## Set up a Business
 
-## Start with a fresh installation
+1. Follow the [operations guide](OPERATIONS.md). The Business manager runs `rer business run --grant … -- rer deploy`
+   with the current grant to provision the dashboard Worker and its D1 database. For an existing Business, reuse its
+   deployment receipt, environment and database.
+2. Pair the app with the returned trust settings. The owner can then choose **Open** in Business to sign in.
+3. [Enroll the approved apps](docs/ONBOARDING.md#enroll-managed-app-status) using their signed release receipts.
+   The dashboard checks deployment identity without receiving account-wide Cloudflare credentials.
+4. After the first scheduled check, run the same manager command without `--apply`. Only a `current` observation
+   includes app results. A `matched` app reported the identifiers expected for its signed release. Investigate
+   `changed`, `unavailable` or `unverified` results. The check does not measure traffic or prove that requests were blocked.
 
-Use the [operations guide](OPERATIONS.md) for install and release commands. In the standard Business path, `rer business run --grant … -- rer deploy` provisions the private Resist Worker and D1 through the managed owner-deployment adapter. The Business app is paired with the returned trust settings, and its owner uses Business **Open** to claim native sign-in. The managed status workflow links signed current app-release receipts to this same dashboard and reports whether each approved deployment is matched, changed, unavailable or unverified. It needs no Cloudflare account credentials in the Worker and does not claim aggregate traffic analytics. Shared-account estate credentials do not go into the Business Worker, and a second custom dashboard is not needed for this managed status view.
+Add the [daily manager duty](docs/ONBOARDING.md#daily-manager-duty) to the company’s runbook. Reconcile the full
+roster after setup, deployment, rollback and pairing, and on each daily pass. Signed policy expiry or a signed Stop
+suspends checks. Remove withdrawn apps promptly. Without renewal, the roster expires within 36 hours.
 
-An enrollment is not a current check: use its read-only result after the scheduled sample. Only `current` includes target states, and only `matched` confirms a target's signed release identity.
+## Verify coverage
 
-For an existing Business, use the same managed dashboard and update it with the current handover grant and environment. Reconcile the full approved roster and verify status after every helper returns, deployment, rollback or pairing, and each daily pass; keep current paired receipts and standing authorization. For Cloudflare aggregate readings, use an independent account-owner site grant. For a scoped defender, follow its separate grant-based installation and verification. The dashboard does not sit in app traffic or enforce policy.
-
-## What to verify
-
-Treat each deployment as its own system. Check the managed dashboard's owner and D1 identity, paired installation and full approved roster. Managed status reports release identity, not traffic analytics. For an independent account-owner dashboard, verify scheduled reading freshness and provider sampling or coverage gaps. For a defender, check enrolled Workers, serving-version pins, active observation source, target health and evidence for each enabled control. A successful build or upload alone does not prove live monitoring or protection.
-
-Read [ACCEPTANCE.md](ACCEPTANCE.md) for the per-installation evidence to collect, [CONTRACT.md](CONTRACT.md) for product scope and boundaries, and [OPERATIONS.md](OPERATIONS.md) for commands and recovery. The detailed [defender guide](seeds/README.md) explains coverage sources, alerts, traffic wiring and their limits.
+Use the [acceptance guide](ACCEPTANCE.md) to check owner access, current readings and evidence for each enabled
+control. The [product contract](CONTRACT.md) describes what each installation can establish. The
+[defender guide](seeds/README.md) covers observation sources, alerts, traffic wiring and recovery.
 
 ## Development
 
-The source checkout pins Node.js 22.20.0 and pnpm 10.12.4. Use the [operations guide](OPERATIONS.md) for setup, local verification and the standard grant-scoped `rer business run --grant … -- rer deploy` path. For the advanced scoped defender CLI, run `pnpm run resist-seeds --help` and follow [defender installation](seeds/INSTALL.md); keep its manifest, credentials and receipts private.
+The checkout pins Node.js 22.20.0 and pnpm 10.12.4. See [operations](OPERATIONS.md) for setup, development, verification
+and deployment. Run `pnpm run resist-seeds --help` for the scoped defender commands. Keep grants, credentials and
+deployment receipts private.

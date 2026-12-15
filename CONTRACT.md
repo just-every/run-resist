@@ -2,7 +2,7 @@
 
 ## Product target
 
-Resist gives a Cloudflare account owner a private view of scheduled traffic readings, gives a Run Edit Run Business a managed view of signed app release status, and offers a separate Worker service for observing and applying explicitly scoped request controls. It is for a company already running apps on Cloudflare Workers that needs an account-owned dashboard and wants the option of independently reviewing and wiring limited protection for selected apps. Its first buyer is the US-based founder or platform operator responsible for one or more customer-facing Workers; this release does not set a product price.
+Resist gives a Cloudflare account owner a private view of scheduled traffic readings, gives a Run Edit Run Business a private comparison of deployed apps with their signed releases, and offers a separate Worker service for observing and applying explicitly scoped request controls. It is for a company already running apps on Cloudflare Workers that needs an account-owned dashboard and wants the option of independently reviewing and wiring limited protection for selected apps. Its first buyer is the US-based founder or platform operator responsible for one or more customer-facing Workers; this release does not set a product price.
 
 | Field | Detail |
 | --- | --- |
@@ -123,12 +123,12 @@ No later capabilities are committed in this release. Provider and product bounda
 
 ## Status
 
-Judged from the code and tests at commit `d8f50428e5f7b44a122f6eace0d05b59441531ea` (15 December 2026).
+Judged from the code and tests at commit `c81a08ccdb64653d3186d78f8ddfce41521878cd` (15 December 2026).
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
 | SITE-001 | Dedicated owner dashboard | published | partial | `seeds/site.mjs`, `seeds/site/auth/signin.mjs` | Live hosting, owner handoff and continuing D1 operation must be verified for each Business installation. |
-| SITE-002 | Scoped scheduled readings | published | partial | `seeds/site/collector.mjs`, `seeds/site/collector/bindings.mjs` | Readings depend on approved account readers, the exact roster and provider data freshness for each installation. |
+| SITE-002 | Scoped scheduled readings | published | partial | `seeds/site/collector.mjs`, `seeds/managed/enroll.mjs`, `test/managed-integrity.test.mjs` | A managed check requires a current roster and policy. Cloudflare readings require approved readers and fresh provider data. |
 | DEF-001 | Verified enrollment | published | partial | `seeds/fleet.mjs`, `seeds/cli/grant.mjs` | Each target account and serving identity must be rechecked at deployment. |
 | DEF-002 | Observation and incident evidence | published | partial | `seeds/metrics.mjs`, `seeds/runtime/coverage-watch.mjs` | Source freshness and target coverage must be verified against the live installation. |
 | DEF-003 | Bounded request-path controls | published | partial | `seeds/engine/response.mjs`, `seeds/engine/edge.mjs` | An effect is established only for a live verified path and the exact scope in its active grant. |

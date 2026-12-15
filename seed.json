@@ -9,7 +9,7 @@
   "description": "Track Cloudflare traffic and managed Business release status in a private dashboard, with a separate scoped Worker defender.",
   "spine": {
     "id": "worker-observation",
-    "record": "A scoped Cloudflare reading or a signed release status for an approved Worker"
+    "record": "A scoped Cloudflare reading or a deployment check against an approved Worker’s signed release"
   },
   "capabilities": [
     {

@@ -95,12 +95,12 @@ rer business run --grant "$grant" -- node seeds/managed/command.mjs \
 
 Repeat `--target` for every app in the full approved roster. Omit `--apply` for a read-only check. Normal enrollment
 requires the current Business grant, active session and signed policy, paired owner receipts, and signed fresh app
-releases. It writes signed private deployment integrity status to the existing dashboard; it does not collect Cloudflare
+releases. It stores private deployment checks against the approved signed releases. It does not collect Cloudflare
 analytics, enforce requests, inspect Tail events or need provider credentials in the dashboard.
 
-Enrollment is not evidence that monitoring is current. Read `observation.status` from a subsequent read-only run: it is
-`not_enrolled`, `waiting`, `current` or `stale`. Only `current` returns `observation.targets`; only a target state of
-`matched` confirms signed release identity. Treat `changed`, `unavailable` and `unverified` as requiring investigation.
+After enrollment, use a read-only run to check `observation.status`. It can be `not_enrolled`, `waiting`, `current`
+or `stale`. Only `current` returns `observation.targets`. A target marked `matched` reported the expected release
+identifiers at its last check. The health response has no independent signature. Treat `changed`, `unavailable` and `unverified` as requiring investigation.
 A `verified` command action confirms the proposed operation, not receipt of a current sample. This manager-only readback
 does not require owner sign-in or private dashboard-frame access.
 

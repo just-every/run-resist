@@ -80,7 +80,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "b08582995788902fca82e00ed80567a69a691bff49e68d4d1eb4720a80736683",
+      "sha256": "c366645cb7740ffc5f2aea546fde4840c1df4a6463b3107f6019e950d7db9a83",
       "executable": false
     },
     "deploy.json": {
@@ -148,7 +148,7 @@
       "executable": false
     },
     "OPERATIONS.md": {
-      "sha256": "52def1ebdf515534fe0d9f260dbd77f2bbe670713c42312c2998a44b17d36412",
+      "sha256": "7ffeedbd6e18190cebad386508f2fc26da80bc1b4225d3ad63d23428d489a885",
       "executable": false
     },
     "package.json": {
@@ -164,7 +164,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "08a0b5353ece139322f19b8e81148f4f2d5bc120f42ca229c0907c87ff507a6a",
+      "sha256": "ae21d35af2915a90298a4cab85f74a047c5bd30e22a845dcfad3cf2276c2a1f3",
       "executable": false
     },
     "RELEASE.json": {
@@ -344,7 +344,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "fcc5adce46e8633e4841d01e57c57fb8e0f7e1db659d5caa5644feaaf267dabc",
+      "sha256": "844f996978cfd6a7c3a02df02e5a6356e7e7fac4e7134aaf87af99117da6b5f7",
       "executable": false
     },
     "seeds/activation/business.mjs": {
