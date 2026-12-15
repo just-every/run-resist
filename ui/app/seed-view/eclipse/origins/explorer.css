@@ -1,0 +1,80 @@
+.eclipse-origin-explorer {
+  --origin-rule: #ffffff17;
+  --origin-muted: #aaa7b6;
+  --origin-bright: #f4f1f8;
+  --origin-accent: #9fe5e7;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(13px, 1.7vw, 20px);
+  color: var(--origin-bright);
+  background: linear-gradient(110deg, #100f18f2, #0d0c14e8 76%);
+  border: 1px solid var(--origin-rule);
+  border-radius: 8px;
+  font: 400 13px/1.35 "Helvetica Neue", Arial, sans-serif;
+  isolation: isolate;
+}
+
+.eclipse-origin-explorer *,
+.eclipse-origin-explorer *::before,
+.eclipse-origin-explorer *::after { box-sizing: border-box; }
+.eclipse-origin-explorer button { font: inherit; }
+
+.eclipse-origin-explorer h2,
+.eclipse-origin-explorer p { margin: 0; }
+.eclipse-origin-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.eclipse-origin-heading h2 { font-size: 15px; line-height: 1.2; font-weight: 570; letter-spacing: -.02em; }
+.eclipse-origin-summary { color: var(--origin-muted); font: 10px/1.35 "SFMono-Regular", Menlo, Consolas, monospace; text-align: right; white-space: nowrap; }
+.eclipse-origin-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.eclipse-origin-search { position: relative; display: block; flex: 1 1 240px; min-width: 0; max-width: 440px; }
+.eclipse-origin-search::before { content: "⌕"; position: absolute; left: 11px; top: 50%; transform: translateY(-54%); color: #aaa5b5; font-size: 18px; pointer-events: none; }
+.eclipse-origin-search input { display: block; width: 100%; height: 36px; padding: 0 12px 0 33px; border: 1px solid #ffffff20; border-radius: 5px; background: #090810b8; color: var(--origin-bright); font: inherit; outline: none; }
+.eclipse-origin-search input::placeholder { color: #8b8797; }
+.eclipse-origin-search input:focus-visible { border-color: #82d9de; box-shadow: 0 0 0 2px #82d9de2e; }
+.eclipse-origin-search input::-webkit-search-cancel-button { filter: grayscale(1); }
+.eclipse-origin-clear-search { min-height: 34px; padding: 0 9px; color: #c9c5d1; background: transparent; border: 1px solid transparent; border-radius: 4px; font: inherit; cursor: pointer; }
+.eclipse-origin-clear-search:hover { border-color: var(--origin-rule); color: white; }
+.eclipse-origin-clear-search:focus-visible,
+.eclipse-origin-row:focus-visible { outline: 2px solid var(--origin-accent); outline-offset: 2px; }
+.eclipse-origin-focus { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 0; color: #d9d0e4; font-size: 11px; }
+.eclipse-origin-focus:empty { display: none; }
+.eclipse-origin-focus-label { color: #ead5fa; }
+.eclipse-origin-focus-empty { color: #d6aeb7; }
+.eclipse-origin-unfocus { min-height: 27px; padding: 3px 8px; color: #c8c2d0; background: #ffffff08; border: 1px solid #ffffff1a; border-radius: 4px; font-size: 10px; cursor: pointer; }
+.eclipse-origin-unfocus:hover { color: white; border-color: #8fd9de78; }
+.eclipse-origin-unfocus:focus-visible { outline: 2px solid var(--origin-accent); outline-offset: 2px; }
+.eclipse-origin-list-region { min-width: 0; }
+.eclipse-origin-list { display: grid; min-width: 0; max-height: min(42vh, 400px); overflow: auto; overscroll-behavior: contain; scrollbar-color: #484052 transparent; scrollbar-width: thin; }
+.eclipse-origin-row { position: relative; display: grid; grid-template-columns: minmax(120px, 1.6fr) minmax(72px, .8fr) minmax(54px, auto) minmax(40px, auto); grid-template-rows: auto 3px; align-items: center; column-gap: 12px; row-gap: 6px; min-height: 54px; padding: 8px 9px; color: inherit; text-align: left; background: transparent; border: 0; border-top: 1px solid #ffffff0e; cursor: pointer; }
+.eclipse-origin-row:hover { background: #ffffff08; }
+.eclipse-origin-row[aria-pressed="true"] { background: linear-gradient(90deg, #24414845, #ffffff04); box-shadow: inset 2px 0 var(--origin-accent); }
+.eclipse-origin-country { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.eclipse-origin-flag { display: inline-grid; place-items: center; flex: 0 0 22px; width: 22px; color: #d4cde2; font: 16px/1 sans-serif; filter: saturate(.84); }
+.eclipse-origin-name { overflow: hidden; color: #e5e1eb; font-size: 12px; font-weight: 480; text-overflow: ellipsis; white-space: nowrap; }
+.eclipse-origin-workers,.eclipse-origin-blocked { display: inline-block; color: #a9a4b2; font-size: 10px; white-space: nowrap; }
+.eclipse-origin-meta { display: flex; flex-wrap: wrap; gap: 3px 7px; min-width: 0; }
+.eclipse-origin-blocked { color: #e6a8b4; }
+.eclipse-origin-count { color: #f2eef7; font: 11px/1.2 "SFMono-Regular", Menlo, Consolas, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+.eclipse-origin-share { color: #b9b3c3; font: 10px/1.2 "SFMono-Regular", Menlo, Consolas, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+.eclipse-origin-track { grid-column: 1 / -1; display: block; height: 3px; overflow: hidden; background: #ffffff0e; border-radius: 99px; }
+.eclipse-origin-fill { display: block; width: var(--origin-share, 0%); height: 100%; background: linear-gradient(90deg, #7ccbd1, #c5a4e4); border-radius: inherit; transition: width 220ms ease; }
+.eclipse-origin-explorer[data-motion="false"] .eclipse-origin-fill { transition: none; }
+.eclipse-origin-explorer[data-stale="true"] .eclipse-origin-summary { color: #dfbd93; }
+.eclipse-origin-empty { padding: 12px 9px; color: #aaa5b4; font-size: 12px; }
+.eclipse-origin-live,.eclipse-origin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 580px) {
+  .eclipse-origin-explorer { gap: 10px; padding: 13px 11px; }
+  .eclipse-origin-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .eclipse-origin-summary { text-align: left; white-space: normal; }
+  .eclipse-origin-row { grid-template-columns: minmax(100px, 1fr) minmax(56px, auto) auto; grid-template-rows: auto auto 3px; column-gap: 8px; min-height: 59px; }
+  .eclipse-origin-country { grid-column: 1; grid-row: 1; }
+  .eclipse-origin-meta { grid-column: 1; grid-row: 2; padding-left: 31px; }
+  .eclipse-origin-count { grid-column: 2; grid-row: 1; }
+  .eclipse-origin-share { grid-column: 3; grid-row: 1; }
+  .eclipse-origin-track { grid-row: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-origin-fill { transition: none; }
+}

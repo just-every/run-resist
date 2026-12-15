@@ -1,0 +1,73 @@
+{
+  "name": "resist-seeds",
+  "version": "0.4.0",
+  "description": "Private Resist dashboard and scoped Cloudflare Workers defence",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.20.0"
+  },
+  "packageManager": "pnpm@10.12.4",
+  "bin": {
+    "resist-seeds": "./seeds/bin.mjs"
+  },
+  "exports": {
+    "./inline": "./seeds/inline.mjs"
+  },
+  "scripts": {
+    "setup": "rer setup",
+    "dev": "rer dev",
+    "preview": "rer preview",
+    "build": "rer build",
+    "verify": "rer verify",
+    "reset": "rer reset",
+    "deploy": "rer deploy",
+    "export": "rer export",
+    "import": "rer import",
+    "doctor": "rer doctor",
+    "describe": "rer describe",
+    "check": "rer check",
+    "release": "rer release",
+    "deps": "rer install",
+    "rer": "rer",
+    "resist-seeds": "node seeds/bin.mjs",
+    "build:app": "node scripts/seeds/build.mjs",
+    "verify:app": "node scripts/checks/verify.mjs",
+    "test": "node --test test/*.test.mjs",
+    "delivery:spec": "node scripts/seeds/site/release/prepare.mjs --write",
+    "check:deployment-spec": "node scripts/seeds/site/release/prepare.mjs --check",
+    "delivery:artifact": "node scripts/seeds/site/release/prepare.mjs --artifact"
+  },
+  "files": [
+    "npm-shrinkwrap.json",
+    "THIRD_PARTY_NOTICES.md",
+    "resist-dev.mjs",
+    "resist-preview.mjs",
+    "OPERATIONS.json",
+    "OPERATIONS.md",
+    "scripts/seeds/build.mjs",
+    "scripts/seeds/local-model",
+    "scripts/seeds/site/auth-source.mjs",
+    "scripts/seeds/site/build.mjs",
+    "seeds",
+    "src",
+    "ui",
+    "vendor/base"
+  ],
+  "dependencies": {
+    "three": "0.185.1",
+    "wrangler": "4.129.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@runeditrun/rer": "0.2.258",
+    "vite": "8.2.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

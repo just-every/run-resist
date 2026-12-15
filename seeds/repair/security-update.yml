@@ -1,0 +1,42 @@
+# Install at .github/workflows/security-update.yml in the approved seed repository.
+name: Security source promotion
+on:
+  workflow_dispatch:
+    inputs:
+      target: {required: true, type: string}
+      expected_revision: {required: true, type: string}
+      expected_deployment: {required: true, type: string}
+      expected_version: {required: true, type: string}
+      action_id: {required: true, type: string}
+      alert_id: {required: true, type: string}
+      expected_base: {required: true, type: string}
+      approved_commit: {required: true, type: string}
+      release_branch: {required: true, type: string}
+permissions: {}
+jobs:
+  promote:
+    name: Security update
+    if: github.ref_type == 'tag' && github.run_attempt == 1
+    environment: security-repair
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    env:
+      RESIST_REPAIR_GRANT: ${{ vars.RESIST_REPAIR_GRANT }}
+    steps:
+      - name: Check the protected environment authorizes this immutable source
+        env:
+          GRANT: ${{ vars.RESIST_REPAIR_GRANT }}
+        run: |
+          node -e 'const g=JSON.parse(process.env.GRANT); if(g.approved!==true || g.effect!=="source" || g.commit!==process.env.GITHUB_SHA || "refs/tags/"+g.tag!==process.env.GITHUB_REF || String(g.repositoryId)!==process.env.GITHUB_REPOSITORY_ID) process.exit(1)'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Apply approved source update
+        env:
+          REPAIR_STATUS_TOKEN: ${{ secrets.REPAIR_STATUS_TOKEN }}
+        run: node .github/resist/promote.mjs apply
+      - name: Verify security update
+        run: node .github/resist/promote.mjs verify

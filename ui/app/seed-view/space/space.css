@@ -1,0 +1,97 @@
+.rs-plot {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 1px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.rs-plot[data-dragging='true'] {
+  cursor: grabbing;
+}
+.rs-plot canvas,
+.rs-plot-labels {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rs-plot canvas {
+  background: transparent;
+}
+.rs-plot button.rs-plot-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  max-width: min(170px, 42%);
+  min-height: 21px;
+  margin: 0;
+  padding: 3px 8px 3px 5px;
+  color: #f6faff;
+  background: rgba(12, 36, 83, 0.92);
+  border: 1px solid rgba(158, 208, 255, 0.48);
+  border-radius: 20px;
+  font:
+    550 10px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 1px 3px #0727581c;
+}
+.rs-plot-label:before {
+  content: '';
+  box-sizing: border-box;
+  display: block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 2.2px solid #327fe9;
+  border-radius: 50%;
+  background: #b8edff;
+}
+.rs-plot-label.is-ready:before {
+  border-color: #279c9e;
+  background: #baf7e9;
+}
+.rs-plot-label.is-held:before {
+  border-color: #c66b30;
+  background: #ffdf9d;
+}
+.rs-plot-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-plot button.rs-plot-label:hover,
+.rs-plot button.rs-plot-label:focus-visible,
+.rs-plot button.rs-plot-label.is-current {
+  color: white;
+  background: #092c70;
+  border-color: #b2e8ff;
+  outline: 2px solid #2f8bdd;
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .rs-plot-label:after {
+    content: '';
+    position: absolute;
+    inset: -8px -3px;
+  }
+}
+.rs-plot:focus-visible {
+  outline: 1px dashed #558bc5;
+  outline-offset: -2px;
+}
