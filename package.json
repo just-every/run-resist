@@ -41,6 +41,7 @@
   },
   "files": [
     "npm-shrinkwrap.json",
+    "Package.swift",
     "THIRD_PARTY_NOTICES.md",
     "resist-dev.mjs",
     "resist-preview.mjs",

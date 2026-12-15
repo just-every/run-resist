@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "parent": null,
   "edition": "just-every/run-resist",
-  "manifest": "9623e16e694f06d2850d13183e056d6ef4489b9e3945cc1f9e055213a2b7efec",
+  "manifest": "d1be5871a013c58e548ac0514abd5e8e9d231c8e222e6a04c2bfc5cced6eb817",
   "toolchain": {
     "id": "runeditrun/edition-authoring",
     "version": "1.1.0",
@@ -35,6 +35,7 @@
           ".node-version",
           "OPERATIONS.json",
           "package.json",
+          "Package.swift",
           "pnpm-lock.yaml",
           "seed.json",
           "rer-project.json",
@@ -56,7 +57,7 @@
       "executable": false
     },
     ".gitignore": {
-      "sha256": "3511cec7d678ab9ed5419dfaf6d8ba7847a605d299c2ffee3da6d8baaf5d9abf",
+      "sha256": "3179890f0940388acbf8b691959c38078764b3a9a2f7dbf327ccb2402ad3ecb1",
       "executable": false
     },
     ".node-version": {
@@ -92,7 +93,7 @@
       "executable": false
     },
     "edition.json": {
-      "sha256": "0aaa83a1e8d214df230dac3aed1d57146ce0829ab75dfc239f98b14f173b7862",
+      "sha256": "eeca846451f5389246e28ed2b6bd0b1ffdcb1577e365e90f270b08bf805732f5",
       "executable": false
     },
     "LICENSE": {
@@ -152,7 +153,11 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "b9b8eff8adacb81ef7bd6853c9d3f4c95c316d5ab74448cd0c3f27d3a2c7c599",
+      "sha256": "02e592cbd629347b569dea3b89aaf4894c7e0aa44d167536a1e678a118a1a34a",
+      "executable": false
+    },
+    "Package.swift": {
+      "sha256": "b4a7c3b7f6fb08e9b15e27afb28672ac9f3aa85c476c421e36e36103dc3011e2",
       "executable": false
     },
     "packaging.json": {
@@ -300,7 +305,7 @@
       "executable": false
     },
     "scripts/seeds/local-model/assess.swift": {
-      "sha256": "e30138cde96bf1c2df5356e059c3d9684efcc4e7c7f5bb5b90d94269c0cd3eb6",
+      "sha256": "8f23d963b91672f87e1cad8da66bfd37718c97b6b7999cc8308e72bec870ca6c",
       "executable": false
     },
     "scripts/seeds/local-model/binding.mjs": {
@@ -696,7 +701,7 @@
       "executable": false
     },
     "seeds/README.md": {
-      "sha256": "4cf706e1eaaa0b41309b5bbaefe893a0534012d59bd4cd2d9e5f12267fdf66dc",
+      "sha256": "6a6b20c34102af03029a572ecc07b444fbdcd448feaea08f52e17c3bdaa24cb5",
       "executable": false
     },
     "seeds/receipts.mjs": {

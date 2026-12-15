@@ -33,6 +33,7 @@
           ".node-version",
           "OPERATIONS.json",
           "package.json",
+          "Package.swift",
           "pnpm-lock.yaml",
           "seed.json",
           "rer-project.json",

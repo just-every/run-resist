@@ -224,14 +224,17 @@ For inline recovery, restore the owning seed's original entrypoint through its n
 
 ## Optional Apple assessment harness
 
-On macOS 26 or newer with Apple Intelligence enabled, compile the bundled
-evaluator and pass one [validated model packet](model/contract.mjs) on stdin.
-Keep the executable and packet in your private state directory.
+On macOS 26 or newer with Apple Intelligence enabled, build the evaluator
+from the repository root with Swift 6.2 or newer. Keep the executable and
+[validated model packet](model/contract.mjs) in your private state directory.
 
 ```sh
-swiftc scripts/seeds/local-model/assess.swift -o "$state/resist-assess"
+swift build --product resist-assess
+cp "$(swift build --show-bin-path)/resist-assess" "$state/resist-assess"
 node scripts/seeds/local-model/assess.mjs "$state/resist-assess" < "$state/model-packet.json"
 ```
 
-The local harness uses Apple FoundationModels. Its results are separate from
-the model running in the hosted Worker's Workers AI binding.
+You can also compile directly with
+`swiftc scripts/seeds/local-model/assess.swift -o "$state/resist-assess"`.
+The local evaluator uses Apple FoundationModels. The dashboard and Worker
+build and deploy without Swift. The hosted Worker uses Workers AI.

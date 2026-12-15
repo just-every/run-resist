@@ -35,6 +35,9 @@ enum Failure: Error { case invalidInput, unavailable }
 
 do {
     try await run()
+} catch Failure.unavailable {
+    FileHandle.standardError.write(Data("Apple Intelligence is unavailable on this Mac.\n".utf8))
+    exit(1)
 } catch {
     FileHandle.standardError.write(Data("local-model-failed\n".utf8))
     exit(1)
