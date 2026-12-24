@@ -14,5 +14,14 @@
     "0007_business_people.sql",
     "0008_business_retired.sql"
   ],
-  "breaking": false
+  "breaking": false,
+  "screenshots": [
+    {
+      "path": ".github/assets/release/resist-deployment-checks-1440.webp",
+      "alt": "Resist's Deployment checks screen for six apps: Lodge is marked Changed, with the advice to compare its current release with the approved deployment, and Blotter, Envelope, Pantry, Spool and Stump are marked Matched",
+      "caption": "Deployment checks compare each app with its approved release and list the ones that need attention first.",
+      "width": 1600,
+      "height": 1000
+    }
+  ]
 }
