@@ -26,7 +26,7 @@
   width: 44px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg,#fff,#d9d8e8);
   color: #38334c; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--paper),0 0 0 4px #9387cd42;
 }
-.ecl-app-mark img { width: 72%; height: 72%; object-fit: contain; }
+.ecl-app-mark img { width: 72%; height: 72%; object-fit: contain; color-scheme: light; }
 .ecl-app-name { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .ecl-app-name strong { font-size: 16px; font-weight: 560; }
 .ecl-app-name small { font: 12px/1.4 var(--ecl-mono); color: var(--muted); }
