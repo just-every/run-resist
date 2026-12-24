@@ -48,6 +48,10 @@
     }
   ],
   "files": {
+    ".github/assets/release/resist-deployment-checks-1440.webp": {
+      "sha256": "934fd34063592cff7bc0f827067488ff3cf491f4b6b1bd0897dda4441567dc53",
+      "executable": false
+    },
     ".github/workflows/rer-managed.yml": {
       "sha256": "272fc0a0722e4c60f99ef911340bfe5944b1afbb1730e2a6810f6262fdc5d656",
       "executable": false
@@ -77,7 +81,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "f292c75f32752752b9b2ec9d5efc94f3d84d3040a9823659bf4cb0c71ef19362",
+      "sha256": "dcae933baae6226941399d254267881e19afd494c7015eaf2a708ef63210e629",
       "executable": false
     },
     "CONTRACT.md": {
@@ -101,7 +105,7 @@
       "executable": false
     },
     "management/integration/deployment-spec.json": {
-      "sha256": "6fe6e0ba7845e04440dda4d0941f45766f468ffe5310021bbafdfe6bcc7e1b26",
+      "sha256": "c2daed8fd48468e66bb42a5d3d136600227ee480398a9f329feae8860d8cfb32",
       "executable": false
     },
     "migrations/0000_eclipse.sql": {
@@ -140,8 +144,12 @@
       "sha256": "1bfc79bfe6432e03a4eba9843ab10fae6a501e7ac5b9fd98caf42054c9f36c0c",
       "executable": false
     },
+    "migrations/0009_activate.sql": {
+      "sha256": "4e27d45ef90a03fbcc45df9de3f7421d19ea60ebbb0b06101aa8c1034e89a603",
+      "executable": false
+    },
     "npm-shrinkwrap.json": {
-      "sha256": "adae66eca08625da54f7f549fe25f79fa382ff0f32fff252ca7ec056dbeed476",
+      "sha256": "8850832f4a9bd4cf03bbb9a9a15e0be02646899228db5f2e1c3e08e4b04f26bd",
       "executable": false
     },
     "OPERATIONS.json": {
@@ -153,7 +161,7 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "02e592cbd629347b569dea3b89aaf4894c7e0aa44d167536a1e678a118a1a34a",
+      "sha256": "5bb0815a599c5fe7423c3b9cb6f0c4fef698d336d57ab8e3256247645e55b61f",
       "executable": false
     },
     "Package.swift": {
@@ -168,12 +176,16 @@
       "sha256": "5526c846bb058fb50c1e9a9731719168e6f39ca680edd78905aa82d329b64529",
       "executable": false
     },
+    "public/brand/mark.svg": {
+      "sha256": "60d37fc55baf4332f844f61221da51845c33e8b13ca0098e731cf2ad51ed8cf9",
+      "executable": false
+    },
     "README.md": {
       "sha256": "76bf57a3801090af782a5c47eb33d380319bf5dea964fe4d58ec75113c7f2bf1",
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "6f2e27fb574898b5b39e5f40b38a9d43d45cf87070d83b8c2162a94365d4bfee",
+      "sha256": "71fc5331120b1bf948407b3c091cd90df4849afa4ab516f14bc2923334f9dff7",
       "executable": false
     },
     "rer-project.json": {
@@ -325,11 +337,11 @@
       "executable": false
     },
     "scripts/seeds/site/release/claim-page.mjs": {
-      "sha256": "dd103fdb8e0603c700a40a355372d58e78455401b8973f43edf24b023895a8d1",
+      "sha256": "0fc350c0e43c62dd73d30962f687e7101ef0d6173cddc120bcf59e4494f7eb98",
       "executable": false
     },
     "scripts/seeds/site/release/generations.mjs": {
-      "sha256": "e2d9a7f77631b64966684de987362537a77d88751ed4ea1a1c0ada44f4feb7fe",
+      "sha256": "fd6c31ea83ba672d8ba512bde4c78a1dcccf02500739c9bc64c2feeca4a1a518",
       "executable": false
     },
     "scripts/seeds/site/release/prepare.mjs": {
@@ -349,7 +361,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "844f996978cfd6a7c3a02df02e5a6356e7e7fac4e7134aaf87af99117da6b5f7",
+      "sha256": "9951a8c26d6b60436880cb861c8713fea7b9a3c6043fb92ccbd59aa8a3702ec2",
       "executable": false
     },
     "seeds/activation/business.mjs": {
@@ -1220,6 +1232,10 @@
       "sha256": "737f16d2b45fe4960f840ee9972b4f2d90116bbfa26f510cc1ec3b85355bb94f",
       "executable": false
     },
+    "test/first-owner.test.mjs": {
+      "sha256": "680aa3c8be2cd90ed4d4cef8d5c4a0eea75a73cdf735470f18649b92ead6e669",
+      "executable": false
+    },
     "test/helpers/managed-provider.mjs": {
       "sha256": "0604fb71812475a66b20d7c87338acee113036c55be242083174ac7a56086163",
       "executable": false
@@ -1741,7 +1757,7 @@
       "executable": false
     },
     "ui/app/seed-view/eclipse/shell/integrity.css": {
-      "sha256": "7976161bf6fc9794e81cf7efed676c84f6f1e6d52d531ed35a0f6c3135860099",
+      "sha256": "b0b4c36f419b044f23b66c2375dcb6d31efc6a4b0b91268f8a18550ad0e6a3b7",
       "executable": false
     },
     "ui/app/seed-view/eclipse/shell/integrity.mjs": {
