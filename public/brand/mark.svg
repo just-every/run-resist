@@ -1,0 +1,5 @@
+<!-- Resist mark. MIT License, Copyright (c) 2026 Run Edit Run. See LICENSE. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" width="26" height="26" fill="none" role="img" aria-label="Resist"><title>Resist</title>
+<circle cx="13" cy="13" r="12.5" fill="#0e0d17" stroke="#7f75bc"/>
+<path transform="translate(4.5 4.5) scale(.7083333)" stroke="#dbd0ff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m9 6h-3m-6 9v-3m-9-6h3m11 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/>
+</svg>
