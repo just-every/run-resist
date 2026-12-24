@@ -1,8 +1,8 @@
 {
-  "version": "0.4.0",
-  "previousVersion": null,
+  "version": "0.4.1",
+  "previousVersion": "0.4.0",
   "rer": "0.2.258",
-  "publicReleaseNotes": "Open a private dashboard for your approved Cloudflare Workers. A managed Business compares deployments in its approved app roster against signed release receipts. The manager can read current per-app results of matched, changed, unavailable or unverified. Those checks cover release identity and require no account-wide readers. An account-owner grant separately supplies Cloudflare traffic readings. The scoped defender starts in observation mode. Customer traffic enforcement requires a separate approved grant and configuration.",
+  "publicReleaseNotes": "The first owner can now claim a new dashboard from its sign-in page in Chromium. In 0.4.0 the browser hid the page's address from the app, so submitting the correct setup code returned 404. The app still accepts the form only from its own address, and the code still works once. App marks on the deployment checks screen are readable in dark mode, including Uptime's. The update applies migration 0009, which moves the dashboard to the new release and adds no tables. After updating, preview and apply the approved app list again to resume deployment checks. To return to 0.4.0, follow the changelog. The scoped defender is unchanged.",
   "migrations": [
     "0000_eclipse.sql",
     "0001_activate.sql",
@@ -12,7 +12,8 @@
     "0005_business_policy.sql",
     "0006_business_settings.sql",
     "0007_business_people.sql",
-    "0008_business_retired.sql"
+    "0008_business_retired.sql",
+    "0009_activate.sql"
   ],
   "breaking": false,
   "screenshots": [
