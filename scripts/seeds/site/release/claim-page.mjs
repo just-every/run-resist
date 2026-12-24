@@ -12,7 +12,10 @@ const html = `<!doctype html>
 </form></main></body></html>`;
 
 export function claimPage(method, headers) {
+  // The form posts natively. Under no-referrer a browser sends Origin: null, which the
+  // same-origin check refuses. strict-origin sends this origin without the path.
   return new Response(method === 'HEAD' ? null : html, {headers:{...headers,
+    'Referrer-Policy':'strict-origin',
     'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     'X-Frame-Options':'DENY',
